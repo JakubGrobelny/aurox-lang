@@ -44,13 +44,10 @@ eval(Env, or(Lhs, _), true) :-
 eval(Env, or(_, Rhs), Val) :-
     eval(Env, Rhs, Val),
     !.
-eval(Env, and(Lhs, _), LhsVal) :-
-    eval(Env, Lhs, LhsVal),
-    LhsVal = false,
-    !.
-eval(Env, and(_, Rhs), Val) :-
-    eval(Env, Rhs, Val),
-    !.
+eval(Env, and(Lhs, Rhs), Val) :-
+    !,
+    eval(Env, Lhs, LVal),
+    eval_and(Env, LVal, Rhs, Val).
 eval(Env, lambda(Param, Expr), closure(Param, Env, Expr)) :- !.
 eval(Env, let(Var, Val, Expr), Res) :-
     !,
@@ -119,3 +116,7 @@ eval_pattern_matching(Env, Val, [case(Predicate, Expr) | _], Res) :-
     eval(Env-Substitutions, Expr, Res).
 eval_pattern_matching(Env, Val, [_ | Ps], Res) :-
     eval_pattern_matching(Env, Val, Ps, Res).
+
+eval_and(_, false, _, false) :- !.
+eval_and(Env, true, Rhs, Val) :-
+    eval(Env, Rhs, Val).
