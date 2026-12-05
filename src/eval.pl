@@ -19,16 +19,10 @@ eval(_, Val, Val) :-
     !.
 eval(_, bfun(Fun), bfun(Fun)) :- !.
 eval(Env, app(F, Arg), Res) :-
-    eval(Env, F, bfun(Fun)),
     !,
     eval(Env, Arg, ArgVal),
-    Goal =.. [Fun, ArgVal, Res],
-    call(Goal).
-eval(Env, app(F, Arg), Res) :-
-    !,
-    eval(Env, Arg, ArgVal),
-    eval(Env, F, closure(CParam, CEnv, CExpr)),
-    eval(CEnv-[CParam:ArgVal], CExpr, Res).
+    eval(Env, F, FVal),
+    apply_value(FVal, ArgVal, Res).
 eval(Env, pmatch(Expr, Cases), Res) :-
     !,
     eval(Env, Expr, ExprVal),
@@ -75,6 +69,12 @@ eval(Env, (Expr;Exprs), Res) :-
     eval(Env, Expr, _),
     eval(Env, Exprs, Res).
 eval(_, Val, Val).
+
+apply_value(bfun(Fun), ArgVal, Res) :-
+    !,
+    call(Fun, ArgVal, Res).
+apply_value(closure(Param, CEnv, Body), ArgVal, Res) :-
+    eval(CEnv-[Param:ArgVal], Body, Res).
 
 eval_pattern_matching(_, Val, [], _) :-
     !,
