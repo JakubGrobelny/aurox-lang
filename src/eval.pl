@@ -31,13 +31,10 @@ eval(_, closure(Param, Env, Expr), closure(Param, Env, Expr)) :- !.
 eval(Env, Cons/Arg, Cons/ArgVal) :-
     !,
     eval(Env, Arg, ArgVal).
-eval(Env, if(Cond, Cons, _), Res) :-
-    eval(Env, Cond, true),
+eval(Env, if(Cond, Cons, Alt), Res) :-
     !,
-    eval(Env, Cons, Res).
-eval(Env, if(_, _, Alt), Res) :-
-    eval(Env, Alt, Res),
-    !.
+    eval(Env, Cond, CondVal),
+    eval_if(Env, CondVal, Cons, Alt, Res).
 eval(Env, or(Lhs, Rhs), Val) :-
     !,
     eval(Env, Lhs, LVal),
@@ -122,3 +119,9 @@ eval_and(Env, true, Rhs, Val) :-
 eval_or(_, true, _, true) :- !.
 eval_or(Env, false, Rhs, Val) :-
     eval(Env, Rhs, Val).
+
+eval_if(Env, true, Cons, _, Res) :-
+    !,
+    eval(Env, Cons, Res).
+eval_if(Env, false, _, Alt, Res) :-
+    eval(Env, Alt, Res).
