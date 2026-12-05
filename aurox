@@ -1,0 +1,10 @@
+#!/bin/sh
+if [ "$#" -ne 1 ]; then
+    echo "usage: $(basename "$0") FILE.ax" >&2
+    exit 2
+fi
+src="$(dirname "$(readlink -f "$0")")/src"
+exec swipl \
+    -g "current_prolog_flag(argv, [File]), interpret_program(File)" \
+    -t halt \
+    "$src/interpreter.pl" "$1"
