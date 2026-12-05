@@ -111,7 +111,7 @@ eval_pattern_matching(_, Val, [], _) :-
         ['Non-exhaustive pattern matching! (No match for value', Val, ')!'], 
         Msg
     ),
-    throw(runtume_error(Msg)).
+    throw(runtime_error(Msg)).
 eval_pattern_matching(Env, Val, [case(Predicate, Expr) | _], Res) :-
     Goal =.. [Predicate, Val, Substitutions],
     call(Goal),
