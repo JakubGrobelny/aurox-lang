@@ -10,7 +10,7 @@ interpret_program(EntryPoint) :-
     catch(
         try_interpret_program(EntryPoint),
         halt,
-        halt
+        halt(1)
     ).
 
 try_interpret_program(EntryPoint) :-
