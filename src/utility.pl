@@ -28,11 +28,9 @@ fix_relative_path(FilePath, FileName, FixedPath) :-
     atomic_list_concat([StrippedPath, FileName], FixedPath).
     
 fix_file_path(Path, FinalPath) :-
-    unix(args([_, ProgramPath])),
-    atom_string(ProgramPath, StringPath),
-    split_string(StringPath, "/", "", SubStrings),
-    substrings_to_path(SubStrings, FixedPath),
-    atomic_list_concat([FixedPath, Path], FinalPath).
+    source_file(fix_file_path(_, _), ThisFile),
+    file_directory_name(ThisFile, SrcDir),
+    directory_file_path(SrcDir, Path, FinalPath).
 
 substrings_to_path([], "") :- !.
 substrings_to_path([_], "") :- !.
