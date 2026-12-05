@@ -38,12 +38,10 @@ eval(Env, if(Cond, Cons, _), Res) :-
 eval(Env, if(_, _, Alt), Res) :-
     eval(Env, Alt, Res),
     !.
-eval(Env, or(Lhs, _), true) :-
-    eval(Env, Lhs, true),
-    !.
-eval(Env, or(_, Rhs), Val) :-
-    eval(Env, Rhs, Val),
-    !.
+eval(Env, or(Lhs, Rhs), Val) :-
+    !,
+    eval(Env, Lhs, LVal),
+    eval_or(Env, LVal, Rhs, Val).
 eval(Env, and(Lhs, Rhs), Val) :-
     !,
     eval(Env, Lhs, LVal),
@@ -119,4 +117,8 @@ eval_pattern_matching(Env, Val, [_ | Ps], Res) :-
 
 eval_and(_, false, _, false) :- !.
 eval_and(Env, true, Rhs, Val) :-
+    eval(Env, Rhs, Val).
+
+eval_or(_, true, _, true) :- !.
+eval_or(Env, false, Rhs, Val) :-
     eval(Env, Rhs, Val).
