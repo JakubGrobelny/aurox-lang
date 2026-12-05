@@ -168,7 +168,7 @@ define (/) a b : Int -> Int -> Maybe Int =
     __div (a, b)
 end
 
-define (^) a b : Int -> Int -> Int =
+define (^) a b : Int -> Int -> Maybe Int =
     __pow (a, b)
 end
 

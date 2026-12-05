@@ -42,7 +42,7 @@ import_core_definitions(CoreEnv) :-
             ),
             '__pow':(
                 bfun('__pow') at builtin,
-                (tuple(2, (adt('Int', []), adt('Int', [])))->adt('Int', [])),
+                (tuple(2, (adt('Int', []), adt('Int', [])))->adt('Maybe', [adt('Int', [])])),
                 builtin
             ),
             '__neg':(
@@ -71,7 +71,7 @@ import_core_definitions(CoreEnv) :-
                 builtin
             ),
             '__powf':(
-                bfun('__pow') at builtin,
+                bfun('__powf') at builtin,
                 (tuple(2, (adt('Float', []), adt('Float', [])))->adt('Float', [])),
                 builtin
             ),
@@ -234,7 +234,13 @@ import_core_definitions(CoreEnv) :-
 '__mod'((L, R), 'Just'/Res) :-
     Res is L mod R.
 
-'__pow'((L, R), Res) :-
+'__pow'((_, R), 'Nothing') :-
+    R < 0,
+    !.
+'__pow'((L, R), 'Just'/Res) :-
+    Res is L ^ R.
+
+'__powf'((L, R), Res) :-
     Res is L ** R.
 
 '__neg'(N, Res) :-
