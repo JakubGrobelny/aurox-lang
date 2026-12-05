@@ -293,7 +293,7 @@ import_core_definitions(CoreEnv) :-
 '__print'(Chars, unit) :-
     atomic_list_concat(Chars, Str),
     current_output(Out),
-    format(Str),
+    format("~w", [Str]),
     flush_output(Out).
 
 '__read_int'(_, 'Just'/Int) :-
