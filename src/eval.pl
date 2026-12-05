@@ -10,10 +10,10 @@ eval(_-LocEnv, id(Var), Val) :-
 eval(GlobEnv-_, id(Var), Res) :-
     !,
     eval(GlobEnv, id(Var), Res).
-eval(Env, id(Var), Res) :-
+eval(globals, id(Var), Res) :-
     !,
-    get_dict(Var, Env, Val),
-    eval(Env, Val, Res).
+    global_value(Var, Val),
+    Res = Val.
 eval(_, Val, Val) :-
     atomic(Val),
     !.
@@ -75,6 +75,35 @@ apply_value(bfun(Fun), ArgVal, Res) :-
     call(Fun, ArgVal, Res).
 apply_value(closure(Param, CEnv, Body), ArgVal, Res) :-
     eval(CEnv-[Param:ArgVal], Body, Res).
+
+init_globals(Env) :-
+    dict_pairs(Env, Tag, Pairs),
+    pairs_to_cells(Pairs, Cells),
+    dict_pairs(Globals, Tag, Cells),
+    nb_setval(aurox_globals, Globals),
+    force_globals(Pairs).
+
+pairs_to_cells([], []) :- !.
+pairs_to_cells([Var-Expr | Pairs], [Var-global(unevaluated(Expr)) | Cells]) :-
+    pairs_to_cells(Pairs, Cells).
+
+force_globals([]) :- !.
+force_globals([Var-_ | Pairs]) :-
+    global_value(Var, _),
+    force_globals(Pairs).
+
+global_value(Var, Val) :-
+    nb_getval(aurox_globals, Globals),
+    get_dict(Var, Globals, Cell),
+    force_global(Cell, Val).
+
+force_global(global(value(Val)), Val) :- !.
+force_global(Cell, Val) :-
+    arg(1, Cell, unevaluated(Expr)),
+    eval(globals, Expr, Res),
+    !,
+    nb_setarg(1, Cell, value(Res)),
+    arg(1, Cell, value(Val)).
 
 eval_pattern_matching(_, Val, [], _) :-
     !,

@@ -20,19 +20,10 @@ try_interpret_program(EntryPoint) :-
     process_definitions(AST, NewEnv, Program, FinalEnv),
     typecheck_environment(FinalEnv),
     typecheck_program(FinalEnv, Program),
-    preprocess_env(FinalEnv, PreprocessedEnv, Contents),
-    eval_env(PreprocessedEnv, Contents, EvaluatedEnv),
+    preprocess_env(FinalEnv, PreprocessedEnv),
+    init_globals(PreprocessedEnv),
     preprocess_program(Program, PreprocessedProgram),
-    time(run_program(PreprocessedProgram, EvaluatedEnv, _)).
-
-eval_env(Env, [], Env) :- !.
-eval_env(Env, ['`types'-_ | Vars], NewEnv) :-
-    !,
-    eval_env(Env, Vars, NewEnv).
-eval_env(Env, [Var-_ | Vars], FinalEnv) :-
-    eval(Env, id(Var), Val),
-    put_dict(Var, Env, Val, NewEnv),
-    eval_env(NewEnv, Vars, FinalEnv).
+    time(run_program(PreprocessedProgram, globals, _)).
 
 run_program([], _, []) :- !.
 run_program([Expr | Exprs], Env, [Val | Vals]) :-

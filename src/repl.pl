@@ -39,10 +39,10 @@ repl_eval(Input, Env, Ops, Deps, ProcessedEnv, NewOps, NewDeps) :-
     copy_term(ProcessedEnv, ProcessedEnvCopy),
     typecheck_environment(ProcessedEnvCopy),
     typecheck_repl_program(ProcessedEnvCopy, ProcessedAST, Types),
-    preprocess_env(ProcessedEnvCopy, PreprocessedEnv, Contents),
-    eval_env(PreprocessedEnv, Contents, EvaluatedEnv),
+    preprocess_env(ProcessedEnvCopy, PreprocessedEnv),
+    init_globals(PreprocessedEnv),
     preprocess_program(ProcessedAST, PreprocessedAST),
-    time(run_repl_program(PreprocessedAST, EvaluatedEnv, Types)).
+    time(run_repl_program(PreprocessedAST, globals, Types)).
 
 run_repl_program([], _, []) :- !.
 run_repl_program([Expr | Exprs], Env, [Type | Types]) :-
