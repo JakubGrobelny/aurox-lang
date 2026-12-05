@@ -6,7 +6,7 @@ static foreign_t pl_read_int(term_t to)
     if (PL_is_variable(to))
     {
         long n;
-        if (!scanf("%ld", &n) != 1)
+        if (scanf("%ld", &n) != 1)
             PL_fail;
 
         return PL_unify_int64(to, n);
@@ -20,7 +20,7 @@ static foreign_t pl_read_float(term_t to)
     if (PL_is_variable(to))
     {
         double x;
-        if (!scanf("%lf", &x) != 1)
+        if (scanf("%lf", &x) != 1)
             PL_fail;
 
         return PL_unify_float(to, x);
