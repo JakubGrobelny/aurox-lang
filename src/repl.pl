@@ -21,12 +21,17 @@ read_input(Input) :-
     read_input([], Input).
 read_input(Acc, Res) :-
     read_line_to_codes(user_input, Line),
-    char_codes_to_atoms(Line, LineAtoms),
-    \+ Line = [],
+    read_input(Line, Acc, Res).
+
+read_input(end_of_file, [], _) :-
     !,
+    halt.
+read_input(end_of_file, Acc, Acc) :- !.
+read_input([], Acc, Acc) :- !.
+read_input(Line, Acc, Res) :-
+    char_codes_to_atoms(Line, LineAtoms),
     append(Acc, ['\n' | LineAtoms], NewAcc),
     read_input(NewAcc, Res).
-read_input(Acc, Acc).
 
 repl_eval(Input, Env, Ops, Deps, ProcessedEnv, NewOps, NewDeps) :-
     parse_input(Input, Deps, Ops, NewDeps, NewOps, AST),
