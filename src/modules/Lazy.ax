@@ -1,3 +1,5 @@
+import Imperative end
+
 defop >++ 10 left
 defop --> 1 none
 defop .. 20 postfix
@@ -5,6 +7,31 @@ defop .. 20 postfix
 type Stream a with
     case LNull
     case LCons (a, (Unit -> Stream a))
+end
+
+type Lazy a with
+    case Lazy (Mutable (Either (Unit -> a) a))
+end
+
+define lazy : (Unit -> a) -> Lazy a =
+    Lazy. mut . Left
+end
+
+define force l : Lazy a -> a =
+    match l with
+        case Lazy l_mut =>
+            let tval := &l_mut in match tval with
+                case Left f =>
+                    let val := f () in
+                    l_mut <- Right val;
+                    val
+                case Right a => a
+            end
+    end
+end
+
+define lazy_bind l f : Lazy a -> (a -> Lazy b) -> Lazy b =
+    f $ force l
 end
 
 define make_stream x f : a -> (a -> a) -> Stream a =
