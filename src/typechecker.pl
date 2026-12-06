@@ -141,7 +141,7 @@ infer_type(Env, tuple(N, Elements), tuple(N, Types), Pos) :-
 infer_type(Env, let(id(Var), Type, Val at VPos, Expr at EPos), T, Pos) :-
     infer_type(Env, Val, ValT, VPos),
     typecheck_let_def(Type, ValT, Pos),
-    put_dict(Var, Env, (Val, ValT, VPos), NewEnv),
+    put_dict(Var, Env, (var, ValT, VPos), NewEnv),
     infer_type(NewEnv, Expr, ExprT, EPos),
     typecheck_let_def(T, ExprT, Pos).
 infer_type(Env, lambda(Arg, Expr), T, Pos) :-
