@@ -24,7 +24,6 @@ define main u :=
                       ++ show (n!) 
                       ++ "\n"
         end
-    end
 end
 
 main ()

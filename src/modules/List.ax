@@ -91,7 +91,6 @@ define reverse xs : [a] -> [a] =
             end
         } in
     fix aux xs []
-    end
 end
 
 define append xs ys : [a] -> [a] -> [a] =
@@ -167,10 +166,7 @@ define partition xs p? : [a] -> (a -> Bool) -> ([a], [a]) =
                             then [x | fst], snd
                             else fst, [x | snd]
                         end
-                    end
-                end 
-            end 
-        end 
+        end
 end
 
 define sort xs : [a] -> [a] =
@@ -225,7 +221,6 @@ define enumerate xs : [a] -> [(Int, a)] =
             case [x | xs] => [(n, x) | f (n+1) xs]
         end
     } in fix aux 0 xs
-    end
 end
 
 define map_iter f xs : (a -> Int -> b) -> [a] -> [b] =
@@ -235,7 +230,6 @@ define map_iter f xs : (a -> Int -> b) -> [a] -> [b] =
             case [x | xs] => [f x i | rec f (i+1) xs ]
         end
     } in fix aux f 0 xs
-    end
 end
 
 define take_while p? xs : (a -> Bool) -> [a] -> ([a], [a]) =
@@ -245,7 +239,6 @@ define take_while p? xs : (a -> Bool) -> [a] -> ([a], [a]) =
             if p? y
                 then let rec := take_while p? ys in
                     ([y | first rec], second rec)
-                end
                 else ([], xs)
             end
     end

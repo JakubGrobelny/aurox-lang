@@ -51,8 +51,6 @@ define parse_number str : String -> (Maybe Int, String) =
                 case [], rest => Nothing, rest
                 case digits, rest => Just $ int_of_string digits , rest
             end
-        end
-    end
 end
 
 define expect c str : Char -> String -> String =
@@ -78,7 +76,6 @@ define parse_expr str : String -> (Expr, String) =
                                 Add (e0, e1), (expect ')' . skip_whitespace) rest
                         end
                 end
-            end
     end
 end
 
@@ -96,4 +93,3 @@ let line := read_line () in
         case Just line =>
             print . show $ parse_expr line |> first |> eval
     end
-end

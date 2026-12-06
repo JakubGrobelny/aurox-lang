@@ -669,8 +669,7 @@ let_definition(Start, let(Name, Type, Value, Expression), Operators) -->
     expression_top_level(Start, Value, Operators),
     expected_token(Start, keyword(in), 'in keyword', _),
     peek(_ at ExprStart),
-    expression_top_level(ExprStart, Expression, Operators),
-    expected_token(Start, keyword(end), 'end keyword', _).
+    expression_top_level(ExprStart, Expression, Operators).
 
 let_definition_name(_, Name) -->
     valid_variable_name(Name),
