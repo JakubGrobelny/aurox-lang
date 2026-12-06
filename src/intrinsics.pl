@@ -345,11 +345,9 @@ import_core_definitions(CoreEnv) :-
 '__read_char'(_, C) :-
     io:read_char(C).
 
-'__make_mut'(Val, 'Mut'/Copy) :-
-    copy_term(Val, Copy).
+'__make_mut'(Val, 'Mut'/Val).
 
-'__unwrap_mut'('Mut'/Val, Copy) :-
-    copy_term(Val, Copy).
+'__unwrap_mut'('Mut'/Val, Val).
 
 '__update_mut'((Mutable, Val), unit) :-
     setarg(2, Mutable, Val).
