@@ -4,10 +4,8 @@ import
 end
 
 define fibs : Stream Int =
-    LCons (1, { 
-        |u| 
-        LCons (1, { 
-            |q|
+    LCons (1, \u -> {
+        LCons (1, \q -> {
             stream_zip_with 
                 fibs 
                 (match stream_tail fibs with 

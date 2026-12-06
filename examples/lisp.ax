@@ -41,7 +41,7 @@ define digit_to_int c : Char -> Int =
 end
 
 define int_of_string : String -> Int =
-    foldl {|acc c| digit_to_int c + acc * 10} 0
+    foldl \acc c -> { digit_to_int c + acc * 10 } 0
 end
 
 define parse_number str : String -> (Maybe Int, String) =

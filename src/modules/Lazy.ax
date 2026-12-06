@@ -35,20 +35,20 @@ define lazy_bind l f : Lazy a -> (a -> Lazy b) -> Lazy b =
 end
 
 define make_stream x f : a -> (a -> a) -> Stream a =
-    LCons (x, { |u| make_stream (f x) f})
+    LCons (x, \u -> { make_stream (f x) f })
 end
 
 define make_limited_stream x f p? : a -> (a -> a) -> (a -> Bool) -> Stream a =
     if not (p? x)
         then LNull
-        else LCons (x, { |u| make_limited_stream (f x) f p? })  
+        else LCons (x, \u -> { make_limited_stream (f x) f p? })
     end
 end
 
 define (-->) b e : Int -> Int -> Stream Int =
     if b > e
         then LNull
-        else LCons (b, { |u| b + 1 --> e } )
+        else LCons (b, \u -> { b + 1 --> e })
     end
 end
 
@@ -80,7 +80,7 @@ end
 define stream_append xs ys : Stream a -> Stream a -> Stream a =
     match xs with
         case LNull => ys
-        case LCons (hd, tl) => LCons (hd, {|u| stream_append (tl ()) ys})
+        case LCons (hd, tl) => LCons (hd, \u -> { stream_append (tl ()) ys })
     end
 end
 
@@ -91,7 +91,7 @@ define stream_zip xs ys : Stream a -> Stream b -> Stream (a,b) =
         case LNull, _ => LNull
         case _, LNull => LNull
         case LCons(xhd, xtl), LCons(yhd, ytl) =>
-            LCons ((xhd, yhd), {|u| stream_zip (xtl ()) $ ytl ()})
+            LCons ((xhd, yhd), \u -> { stream_zip (xtl ()) $ ytl () })
     end
 end
 
@@ -101,7 +101,7 @@ define stream_zip_with xs ys  f
         case LNull, _ => LNull
         case _, LNull => LNull
         case LCons(xhd, xtl), LCons(yhd, ytl) =>
-            LCons (f xhd yhd, { |u| stream_zip_with (xtl ()) (ytl ()) f })
+            LCons (f xhd yhd, \u -> { stream_zip_with (xtl ()) (ytl ()) f })
     end
 end
 
@@ -132,24 +132,24 @@ end
 define (>>>) := stream_bind end
 
 define stream_return x : a -> Stream a =
-    LCons (x, { |u| LNull })
+    LCons (x, \u -> { LNull })
 end
 
 define (..) n : Int -> Stream Int =
-    LCons (n, { |u| (n+1).. })
+    LCons (n, \u -> { (n+1).. })
 end
 
 define stream_map f xs : (a -> b) -> Stream a -> Stream b =
     match xs with
         case LNull => LNull
-        case LCons (x, xs) => LCons (f x, { |u| stream_map f (xs ())})
+        case LCons (x, xs) => LCons (f x, \u -> { stream_map f (xs ()) })
     end
 end
 
 define stream_from_list xs : [a] -> Stream a =
     match xs with
 	case [] => LNull
-	case [x | xs] => LCons (x, {|u| stream_from_list xs })
+	case [x | xs] => LCons (x, \u -> { stream_from_list xs })
     end
 end
 

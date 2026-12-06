@@ -556,17 +556,15 @@ merge_expr(Lhs, [Op, Rhs], app(app(id(Op), Lhs), Rhs)) :-
 merge_expr(Lhs, [], Lhs).
 
 lambda(Lambda, Operators) -->
-    ['{' at Start],
+    ['\\' at Start],
     !,
-    lambda_param_list(Start, Params),
+    formal_parameters(Params),
     { unique_lambda_parameters(Params, Start) },
+    expected_token(Start, op('->'), 'arrow', _),
+    expected_token(Start, '{', 'opening curly bracket', _),
     expression_top_level(Start, Expr at _, Operators),
     expected_token(Start, '}', 'closing curly bracket', _),
     { make_lambda(Params, Expr, Lambda) }.
-lambda_param_list(Start, Params) -->
-    expected_token(Start, op('|'), 'lambda parameter list delimiter', _),
-    formal_parameters(Params),
-    expected_token(Start, op('|'), 'lambda parameter list delimiter', _).
 
 list_expression(_, list([]), _) -->
     [']' at _],
