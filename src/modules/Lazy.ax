@@ -18,15 +18,13 @@ define lazy : (Unit -> a) -> Lazy a =
 end
 
 define force l : Lazy a -> a =
-    match l with
-        case Lazy l_mut =>
-            let tval := &l_mut in match tval with
-                case Left f =>
-                    let val := f () in
-                    l_mut <- Right val;
-                    val
-                case Right a => a
-            end
+    let Lazy l_mut := l in
+    let tval := &l_mut in match tval with
+        case Left f =>
+            let val := f () in
+            l_mut <- Right val;
+            val
+        case Right a => a
     end
 end
 

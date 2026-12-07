@@ -69,13 +69,9 @@ define parse_expr str : String -> (Expr, String) =
                      |> expect '+'
                      |> skip_whitespace
             in
-                match parse_expr rest with
-                    case e0, rest => 
-                        match parse_expr rest with
-                            case e1, rest =>
-                                Add (e0, e1), (expect ')' . skip_whitespace) rest
-                        end
-                end
+            let (e0, rest) := parse_expr rest in
+            let (e1, rest) := parse_expr rest in
+            Add (e0, e1), (expect ')' . skip_whitespace) rest
     end
 end
 

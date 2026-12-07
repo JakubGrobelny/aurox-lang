@@ -5,13 +5,13 @@ import
 end
 
 define fib n : Int -> Int =
-    let fs := (mut 0, mut 1) in
+    let (curr, prev) := (mut 0, mut 1) in
         do_n_times n \u -> {
-            let temp := &first fs in
-                first fs <- &second fs + temp;
-                second fs <- temp
+            let temp := &curr in
+                curr <- &prev + temp;
+                prev <- temp
         };
-        &first fs
+        &curr
 end
 
 define fact n : Int -> Int =

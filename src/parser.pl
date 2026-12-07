@@ -659,21 +659,32 @@ conditional_expression_else(Start, Alt, Operators) -->
 %                                   %
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-let_definition(Start, let(Name, Type, Value, Expression), Operators) -->
-    let_definition_name(Start, Name),
+let_definition(Start, Let, Operators) -->
+    let_pattern(Start, Pattern),
     expected_token(Start, ':', 'colon operator', _),
     type(Type),
     expected_token(Start, op('='), 'assignment operator', _),
     expression_top_level(Start, Value, Operators),
     expected_token(Start, keyword(in), 'in keyword', _),
     peek(_ at ExprStart),
-    expression_top_level(ExprStart, Expression, Operators).
+    expression_top_level(ExprStart, Expression, Operators),
+    { make_let(Pattern, Type, Value, Expression, Let) }.
 
-let_definition_name(_, Name) -->
-    valid_variable_name(Name),
+let_pattern(_, Pattern) -->
+    pattern(Pattern),
     !.
-let_definition_name(Start, _) -->
-    { throw(error('Invalid variable name in let definition', []) at Start) }.
+let_pattern(Start, _) -->
+    { throw(error('Invalid pattern in let definition', []) at Start) }.
+
+make_let(id(Name), Type, Value, Expression, let(id(Name), Type, Value, Expression)) :-
+    !.
+make_let(Pattern, Type, Value at Pos, Expression, Let) :-
+    Let = let(
+        id('let pattern'),
+        Type,
+        Value at Pos,
+        pmatch(id('let pattern') at Pos, [case(Pattern, Expression)]) at Pos
+    ).
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %                                   %

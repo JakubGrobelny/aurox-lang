@@ -61,7 +61,7 @@ define do_n_times n action : Int -> (Unit -> Unit) -> Unit =
 end
 
 define do f : (a -> b) -> (a -> Unit) =
-    \a -> { let x := f a in () }
+    \a -> { let _ := f a in () }
 end
 
 define (++) m : Mutable Int -> Unit =

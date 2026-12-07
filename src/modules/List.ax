@@ -159,13 +159,11 @@ define partition xs p? : [a] -> (a -> Bool) -> ([a], [a]) =
     match xs with
         case [] => [], []
         case [x | xs] => 
-            let rec := partition xs p? in
-                let fst := first rec in
-                    let snd := second rec in
-                        if p? x
-                            then [x | fst], snd
-                            else fst, [x | snd]
-                        end
+            let (fst, snd) := partition xs p? in
+            if p? x
+                then [x | fst], snd
+                else fst, [x | snd]
+            end
         end
 end
 
@@ -237,8 +235,8 @@ define take_while p? xs : (a -> Bool) -> [a] -> ([a], [a]) =
         case [] => ([], [])
         case [y | ys] =>
             if p? y
-                then let rec := take_while p? ys in
-                    ([y | first rec], second rec)
+                then let (taken, rest) := take_while p? ys in
+                    ([y | taken], rest)
                 else ([], xs)
             end
     end

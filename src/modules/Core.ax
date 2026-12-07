@@ -60,15 +60,11 @@ end
 # Tuples 
 
 define first t : (a, b) -> a =
-    match t with
-        case a, _ => a
-    end
+    let (a, _) := t in a
 end
 
 define second t : (a, b) -> b =
-    match t with
-        case _, b => b
-    end
+    let (_, b) := t in b
 end
 
 # Casts
