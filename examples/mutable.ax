@@ -22,7 +22,7 @@ define fact n : Int -> Int =
         &fact
 end
 
-define main u : Unit -> Unit =
+define main args : [String] -> Unit =
     println_any (fib 30);
     println_any (fact 10)
 end 

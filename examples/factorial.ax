@@ -12,7 +12,7 @@ define (!) n :=
     end
 end
 
-define main u :=
+define main args : [String] -> Unit =
     print "Enter a number: ";
     let n := read_int () in
         match n with

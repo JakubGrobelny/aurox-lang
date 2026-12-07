@@ -82,7 +82,7 @@ define eval expr : Expr -> Int =
     end
 end
 
-define main u : Unit -> Unit =
+define main args : [String] -> Unit =
     print "enter the expression: ";
     let line := read_line () in
         match line with

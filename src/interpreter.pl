@@ -6,14 +6,14 @@
 :- ensure_loaded(repl).
 :- ensure_loaded(eval).
 
-interpret_program(EntryPoint) :-
+interpret_program(EntryPoint, Args) :-
     catch(
-        try_interpret_program(EntryPoint),
+        try_interpret_program(EntryPoint, Args),
         halt,
         halt(1)
     ).
 
-try_interpret_program(EntryPoint) :-
+try_interpret_program(EntryPoint, Args) :-
     import_core_definitions(FreshEnv),
     import_core_module(FreshEnv, NewEnv, Operators), 
     parse_file(EntryPoint, Operators, AST),
@@ -22,7 +22,9 @@ try_interpret_program(EntryPoint) :-
     check_main(FinalEnv, EntryPoint),
     preprocess_env(FinalEnv, PreprocessedEnv),
     init_globals(PreprocessedEnv),
-    time(eval(globals, app(id(main), unit), _)).
+    maplist(atom_chars, Args, ArgStrings),
+    global_value(main, Main),
+    time(apply_value(Main, ArgStrings, _)).
 
 check_main(Env, _) :-
     get_dict(main, Env, (_, Type, Pos)),
@@ -31,19 +33,19 @@ check_main(Env, _) :-
 check_main(_, EntryPoint) :-
     print_error_and_halt(
         pos(EntryPoint, 1, 1),
-        'no main function defined (expected main : Unit -> Unit)',
+        'no main function defined (expected main : [String] -> Unit)',
         []
     ).
 
 check_main_type(Type, _) :-
     copy_term(Type, Copy),
     fix_type_signature(Copy, Fixed),
-    Fixed = (adt('Unit', []) -> adt('Unit', [])),
+    Fixed = (list(list(adt('Char', []))) -> adt('Unit', [])),
     !.
 check_main_type(Type, Pos) :-
     print_type_error(
         Pos,
-        'main must have type Unit -> Unit, but has type ~w',
+        'main must have type [String] -> Unit, but has type ~w',
         [type(Type)]
     ).
 
