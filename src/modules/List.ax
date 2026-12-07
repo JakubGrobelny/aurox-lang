@@ -72,13 +72,12 @@ define length xs : [a] -> Int =
     end
 
 define reverse xs : [a] -> [a] =
-    let aux : ([a] -> [a] -> [a]) -> [a] -> [a] -> [a] =
-        \f xs acc -> {
-            match xs with
-                case [] => acc
-                case [x | xs] => f xs [x | acc]
-            end
-        } in
+    let aux f xs acc : ([a] -> [a] -> [a]) -> [a] -> [a] -> [a] =
+        match xs with
+            case [] => acc
+            case [x | xs] => f xs [x | acc]
+        end
+    in
     fix aux xs []
 
 define append xs ys : [a] -> [a] -> [a] =
@@ -186,20 +185,20 @@ define repeat x n : a -> Int -> [a] =
     end
 
 define enumerate xs : [a] -> [(Int, a)] =
-    let aux := \f n xs -> {
+    let aux f n xs :=
         match xs with
             case [] => []
             case [x | xs] => [(n, x) | f (n+1) xs]
         end
-    } in fix aux 0 xs
+    in fix aux 0 xs
 
 define map_iter f xs : (a -> Int -> b) -> [a] -> [b] =
-    let aux := \rec f i xs -> {
+    let aux rec f i xs :=
         match xs with
             case [] => []
             case [x | xs] => [f x i | rec f (i+1) xs ]
         end
-    } in fix aux f 0 xs
+    in fix aux f 0 xs
 
 define take_while p? xs : (a -> Bool) -> [a] -> ([a], [a]) =
     match xs with
