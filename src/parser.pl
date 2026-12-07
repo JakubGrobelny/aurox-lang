@@ -744,6 +744,10 @@ atomic_pattern(Pattern) -->
 atomic_pattern(enum(Enum)) -->
     [tid(Enum) at _],
     !.
+atomic_pattern(unit) -->
+    ['(' at _],
+    [')' at _],
+    !.
 atomic_pattern(Pattern) -->
     ['(' at _],
     !,
