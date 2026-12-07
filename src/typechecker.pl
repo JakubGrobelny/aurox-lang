@@ -1,19 +1,6 @@
 :- ensure_loaded(utility).
 :- ensure_loaded(environment).
 
-typecheck_program(_, []) :- !.
-typecheck_program(Env, [Expr at Pos | Exprs]) :-
-    infer_type(Env, Expr, Type, Pos),
-    \+ cyclic_term(Type),
-    !,
-    typecheck_program(Env, Exprs).
-typecheck_program(_, [_ at Pos | _]) :-
-    print_error_and_halt(
-        Pos,
-        'type of expression couldn\'t have been inferred',
-        []
-    ).
-
 typecheck_environment(Env) :-
     dict_pairs(Env, _, Contents),
     typecheck_environment(Contents, Env).

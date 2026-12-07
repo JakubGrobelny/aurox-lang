@@ -76,12 +76,48 @@ program([TypeDefinition | Program], Operators, NewOperators, Deps, NewDeps) -->
     !,
     type_definition(TypeDefStart, TypeDefinition),
     program(Program, Operators, NewOperators, Deps, NewDeps).
-program([Expression | Program], Operators, NewOperators, Deps, NewDeps) -->
+program(_, _, _, _, _) -->
+    [_ at Pos],
+    !,
+    {
+        throw(
+            error(
+                'Expected top level statement.',
+                []
+            ) at Pos
+        )
+    }.
+program([], Operators, Operators, Deps, Deps) --> [].
+
+repl_program(AST, Operators, NewOperators, Deps, NewDeps) -->
+    peek(keyword(Keyword) at _),
+    { top_level_keyword(Keyword) },
+    !,
+    program(AST, Operators, NewOperators, Deps, NewDeps).
+repl_program([Expression], Operators, Operators, Deps, Deps) -->
     peek(_ at ExprStart),
     !,
     expression_top_level(ExprStart, Expression, Operators),
-    program(Program, Operators, NewOperators, Deps, NewDeps).
-program([], Operators, Operators, Deps, Deps) --> [].
+    repl_input_end.
+repl_program([], Operators, Operators, Deps, Deps) --> [].
+
+repl_input_end -->
+    [_ at Pos],
+    !,
+    {
+        throw(
+            error(
+                'Unexpected token after the expression.',
+                []
+            ) at Pos
+        )
+    }.
+repl_input_end --> [].
+
+top_level_keyword(define).
+top_level_keyword(type).
+top_level_keyword(import).
+top_level_keyword(defop).
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %                                   %

@@ -25,5 +25,3 @@ define main u :=
                       ++ "\n"
         end
 end
-
-main ()

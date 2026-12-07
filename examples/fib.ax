@@ -1,6 +1,7 @@
 import
     Lazy
     List
+    IO
 end
 
 define fibs : Stream Int =
@@ -29,5 +30,10 @@ define rfact n : Int -> Int =
 end
 
 define lfact n : Int -> Int =
-    foldl `* 1 (1...n) 
+    foldl `* 1 (1...n)
+end
+
+define main u : Unit -> Unit =
+    println_any (stream_take fibs 10);
+    println_any (fact 10, rfact 10, lfact 10)
 end

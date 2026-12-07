@@ -17,18 +17,35 @@ try_interpret_program(EntryPoint) :-
     import_core_definitions(FreshEnv),
     import_core_module(FreshEnv, NewEnv, Operators), 
     parse_file(EntryPoint, Operators, AST),
-    process_definitions(AST, NewEnv, Program, FinalEnv),
+    process_definitions(AST, NewEnv, [], FinalEnv),
     typecheck_environment(FinalEnv),
-    typecheck_program(FinalEnv, Program),
+    check_main(FinalEnv, EntryPoint),
     preprocess_env(FinalEnv, PreprocessedEnv),
     init_globals(PreprocessedEnv),
-    preprocess_program(Program, PreprocessedProgram),
-    time(run_program(PreprocessedProgram, globals, _)).
+    time(eval(globals, app(id(main), unit), _)).
 
-run_program([], _, []) :- !.
-run_program([Expr | Exprs], Env, [Val | Vals]) :-
-    eval(Env, Expr, Val),
-    run_program(Exprs, Env, Vals).
+check_main(Env, _) :-
+    get_dict(main, Env, (_, Type, Pos)),
+    !,
+    check_main_type(Type, Pos).
+check_main(_, EntryPoint) :-
+    print_error_and_halt(
+        pos(EntryPoint, 1, 1),
+        'no main function defined (expected main : Unit -> Unit)',
+        []
+    ).
+
+check_main_type(Type, _) :-
+    copy_term(Type, Copy),
+    fix_type_signature(Copy, Fixed),
+    Fixed = (adt('Unit', []) -> adt('Unit', [])),
+    !.
+check_main_type(Type, Pos) :-
+    print_type_error(
+        Pos,
+        'main must have type Unit -> Unit, but has type ~w',
+        [type(Type)]
+    ).
 
 process_definitions(AST, EnvIn, Program, EnvOut) :-
     add_definitions_to_env(AST, EnvIn, EnvWithDefs, ASTNoDefs),

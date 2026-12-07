@@ -75,7 +75,7 @@ parse_input(Input, Deps, Ops, NewDeps, NewOps, AST) :-
     tokenize_input(Input, Tokens),
     catch(
         phrase(
-            program(
+            repl_program(
                 AST,
                 Ops,
                 NewOps,

@@ -20,4 +20,9 @@ define fact n : Int -> Int =
             fact <$ (`* i)
         };
         &fact
+end
+
+define main u : Unit -> Unit =
+    println_any (fib 30);
+    println_any (fact 10)
 end 
