@@ -713,7 +713,7 @@ conditional_expression_else(Start, Alt, Operators) -->
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 let_definition(Start, Let, Operators) -->
-    let_pattern(Start, Pattern),
+    let_binder(Start, Binder),
     expected_token(Start, ':', 'colon operator', _),
     type(Type),
     expected_token(Start, op('='), 'assignment operator', _),
@@ -721,14 +721,21 @@ let_definition(Start, Let, Operators) -->
     expected_token(Start, keyword(in), 'in keyword', _),
     peek(_ at ExprStart),
     expression_top_level(ExprStart, Expression, Operators),
-    { make_let(Pattern, Type, Value, Expression, Let) }.
+    { make_let(Binder, Type, Value, Expression, Let) }.
 
-let_pattern(_, Pattern) -->
+let_binder(_, function(Name, [Param | Params])) -->
+    valid_identifier(Name),
+    formal_parameters([Param | Params]),
+    !.
+let_binder(_, Pattern) -->
     pattern(Pattern),
     !.
-let_pattern(Start, _) -->
+let_binder(Start, _) -->
     { throw(error('Invalid pattern in let definition', []) at Start) }.
 
+make_let(function(Name, Params), Type, Value, Expression, let(Name, Type, Lambda, Expression)) :-
+    !,
+    desugar_function_definition(define(Name, Params, Type, Value), define(Name, Type, Lambda)).
 make_let(id(Name), Type, Value, Expression, let(id(Name), Type, Value, Expression)) :-
     !.
 make_let(Pattern, Type, Value at Pos, Expression, Let) :-
