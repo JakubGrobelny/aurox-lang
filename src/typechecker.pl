@@ -127,7 +127,10 @@ infer_type(Env, tuple(N, Elements), tuple(N, Types), Pos) :-
     typecheck_tuple(Env, N, Elements, Types, Pos).
 infer_type(Env, let(id(Var), Type, Val at VPos, Expr at EPos), T, Pos) :-
     infer_type(Env, Val, ValT, VPos),
-    typecheck_let_def(Type, ValT, Pos),
+    fix_type_signature(Type, ExpectedT),
+    annotation_variables(Type, ExpectedT, AnnotationVars),
+    typecheck_let_def(ExpectedT, ValT, Pos),
+    typecheck_let_generality(AnnotationVars, Var, ValT, Type, Pos),
     put_dict(Var, Env, (var, ValT, VPos), NewEnv),
     infer_type(NewEnv, Expr, ExprT, EPos),
     typecheck_let_def(T, ExprT, Pos).
@@ -260,6 +263,24 @@ typecheck_let_def(T1, T0, Pos) :-
         Pos,
         'type mismatch in let definition, expected ~w, got ~w',
         [type(T0), type(T1)]
+    ).
+
+annotation_variables(Type, _, []) :-
+    var(Type),
+    !.
+annotation_variables(_, ExpectedT, Vars) :-
+    term_variables(ExpectedT, Vars).
+
+typecheck_let_generality(Vars, _, _, _, _) :-
+    maplist(var, Vars),
+    sort(Vars, Unique),
+    same_length(Vars, Unique),
+    !.
+typecheck_let_generality(_, Var, ValT, Type, Pos) :-
+    print_type_error(
+        Pos,
+        'The type ~w of variable \'~w\' is less general than its type annotation ~w',
+        [type(ValT), Var, type(Type)]
     ).
 
 typecheck_tuple(Env, 1, Element, ElementType, Pos) :-
