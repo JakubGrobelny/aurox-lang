@@ -10,4 +10,4 @@
 *.out
 *.o
 */tests/*
-
+.ideas/
