@@ -467,7 +467,11 @@ expression(PMatch, Operators) -->
 expression(LetDef, Operators) -->
     [keyword(let) at Start],
     !,
-    let_definition(Start, LetDef, Operators).
+    let_definition(let, Start, LetDef, Operators).
+expression(LetDef, Operators) -->
+    [keyword(letrec) at Start],
+    !,
+    let_definition(letrec, Start, LetDef, Operators).
 expression(Conditional, Operators) -->
     [keyword(if) at Start],
     !,
@@ -712,8 +716,8 @@ conditional_expression_else(Start, Alt, Operators) -->
 %                                   %
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-let_definition(Start, Let, Operators) -->
-    let_binder(Start, Binder),
+let_definition(Kind, Start, Let, Operators) -->
+    let_binder(Kind, Start, Binder),
     expected_token(Start, ':', 'colon operator', _),
     type(Type),
     expected_token(Start, op('='), 'assignment operator', _),
@@ -721,24 +725,27 @@ let_definition(Start, Let, Operators) -->
     expected_token(Start, keyword(in), 'in keyword', _),
     peek(_ at ExprStart),
     expression_top_level(ExprStart, Expression, Operators),
-    { make_let(Binder, Type, Value, Expression, Let) }.
+    { make_let(Kind, Binder, Type, Value, Expression, Let) }.
 
-let_binder(_, function(Name, [Param | Params])) -->
+let_binder(_, _, function(Name, [Param | Params])) -->
     valid_identifier(Name),
     formal_parameters([Param | Params]),
     !.
-let_binder(_, Pattern) -->
+let_binder(letrec, Start, _) -->
+    { throw(error('letrec can only define functions', []) at Start) }.
+let_binder(let, _, Pattern) -->
     pattern(Pattern),
     !.
-let_binder(Start, _) -->
+let_binder(let, Start, _) -->
     { throw(error('Invalid pattern in let definition', []) at Start) }.
 
-make_let(function(Name, Params), Type, Value, Expression, let(Name, Type, Lambda, Expression)) :-
+make_let(Kind, function(Name, Params), Type, Value, Expression, Let) :-
     !,
-    desugar_function_definition(define(Name, Params, Type, Value), define(Name, Type, Lambda)).
-make_let(id(Name), Type, Value, Expression, let(id(Name), Type, Value, Expression)) :-
+    desugar_function_definition(define(Name, Params, Type, Value), define(Name, Type, Lambda)),
+    Let =.. [Kind, Name, Type, Lambda, Expression].
+make_let(let, id(Name), Type, Value, Expression, let(id(Name), Type, Value, Expression)) :-
     !.
-make_let(Pattern, Type, Value at Pos, Expression, Let) :-
+make_let(let, Pattern, Type, Value at Pos, Expression, Let) :-
     Let = let(
         id('let pattern'),
         Type,

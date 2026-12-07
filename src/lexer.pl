@@ -143,7 +143,7 @@ classify_token(Atom, keyword(Atom)) :-
     member(
         Atom,
         [
-            let, in, if, and, or,
+            let, letrec, in, if, and, or,
             then, match, else, 
             with, type, import, 
             define, '_', defop, 

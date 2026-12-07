@@ -34,6 +34,10 @@ preprocess_expr(let(id(Var), _, Val at _, Expr at _), let(Var, NVal, NExpr)) :-
     !,
     preprocess_expr(Val, NVal),
     preprocess_expr(Expr, NExpr).
+preprocess_expr(letrec(id(Var), _, Val at _, Expr at _), letrec(Var, NVal, NExpr)) :-
+    !,
+    preprocess_expr(Val, NVal),
+    preprocess_expr(Expr, NExpr).
 preprocess_expr(lambda(Arg, Expr), lambda(Arg, PExpr)) :-
     !,
     preprocess_expr(Expr, PExpr).

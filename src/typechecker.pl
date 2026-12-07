@@ -127,11 +127,14 @@ infer_type(Env, tuple(N, Elements), tuple(N, Types), Pos) :-
     typecheck_tuple(Env, N, Elements, Types, Pos).
 infer_type(Env, let(id(Var), Type, Val at VPos, Expr at EPos), T, Pos) :-
     infer_type(Env, Val, ValT, VPos),
-    fix_type_signature(Type, ExpectedT),
-    annotation_variables(Type, ExpectedT, AnnotationVars),
-    typecheck_let_def(ExpectedT, ValT, Pos),
-    typecheck_let_generality(AnnotationVars, Var, ValT, Type, Pos),
+    typecheck_let_annotation(Var, Type, ValT, Pos),
     put_dict(Var, Env, (var, ValT, VPos), NewEnv),
+    infer_type(NewEnv, Expr, ExprT, EPos),
+    typecheck_let_def(T, ExprT, Pos).
+infer_type(Env, letrec(id(Var), Type, Val at VPos, Expr at EPos), T, Pos) :-
+    put_dict(Var, Env, (var, ValT, VPos), NewEnv),
+    infer_type(NewEnv, Val, ValT, VPos),
+    typecheck_let_annotation(Var, Type, ValT, Pos),
     infer_type(NewEnv, Expr, ExprT, EPos),
     typecheck_let_def(T, ExprT, Pos).
 infer_type(Env, lambda(Arg, Expr), T, Pos) :-
@@ -264,6 +267,12 @@ typecheck_let_def(T1, T0, Pos) :-
         'type mismatch in let definition, expected ~w, got ~w',
         [type(T0), type(T1)]
     ).
+
+typecheck_let_annotation(Var, Type, ValT, Pos) :-
+    fix_type_signature(Type, ExpectedT),
+    annotation_variables(Type, ExpectedT, AnnotationVars),
+    typecheck_let_def(ExpectedT, ValT, Pos),
+    typecheck_let_generality(AnnotationVars, Var, ValT, Type, Pos).
 
 annotation_variables(Type, _, []) :-
     var(Type),

@@ -48,6 +48,11 @@ eval(Env, let(Var, Val, Expr), Res) :-
     !,
     eval(Env, Val, ValV),
     eval(Env-[Var:ValV], Expr, Res).
+eval(Env, letrec(Var, Val, Expr), Res) :-
+    !,
+    RecEnv = Env-[Var:ValV],
+    eval(RecEnv, Val, ValV),
+    eval(RecEnv, Expr, Res).
 eval(Env, [H | T], [HVal | TVal]) :-
     !,
     eval(Env, H, HVal),
