@@ -169,14 +169,31 @@ define_statement(Start, Definition at Start, Ops) -->
     expected_token(Start, op('='), 'assignment operator', _),
     peek(_ at ExprStart),
     expression_top_level(ExprStart, Value, Ops),
-    expected_token(Start, keyword(end), 'end keyword', _),
-    { 
+    definition_end,
+    {
         desugar_function_definition(
             define(Name, Arguments, Type, Value), Definition
-        ) 
+        )
     }.
 define_statement(Start, _, _) -->
     { throw(error('Syntax error in definition', []) at Start) }.
+
+definition_end -->
+    peek(keyword(Keyword) at _),
+    { top_level_keyword(Keyword) },
+    !.
+definition_end -->
+    [_ at Pos],
+    !,
+    {
+        throw(
+            error(
+                'Unexpected token after the definition body.',
+                []
+            ) at Pos
+        )
+    }.
+definition_end --> [].
 
 valid_function_name(Name) -->
     valid_identifier(Name),
