@@ -16,24 +16,19 @@ define fibs : Stream Int =
                 `+
         })
     })
-end
 
 define fact n : Int -> Int =
     if n == 0
         then 1
         else n * fact (n-1)
     end
-end
 
 define rfact n : Int -> Int =
     foldr `* 1 (1...n) 
-end
 
 define lfact n : Int -> Int =
     foldl `* 1 (1...n)
-end
 
 define main args : [String] -> Unit =
     println_any (stream_take fibs 10);
     println_any (fact 10, rfact 10, lfact 10)
-end

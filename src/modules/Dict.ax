@@ -8,7 +8,6 @@ define make_dict kvs : [(k,v)] -> Dict k v =
         case [] => DictLeaf
         case [(k,v) | kvs] => dict_insert k v $ make_dict kvs
     end
-end
 
 define dict_insert k v d : k -> v -> Dict k v -> Dict k v =
     match d with
@@ -18,7 +17,6 @@ define dict_insert k v d : k -> v -> Dict k v -> Dict k v =
             else DictNode (l, (key, val), dict_insert k v r)
         end
     end
-end
 
 define dict_get k d : k -> Dict k v -> Maybe v =
     match d with
@@ -29,9 +27,8 @@ define dict_get k d : k -> Dict k v -> Maybe v =
                 then dict_get k l
                 else dict_get k r
             end
-        end 
+        end
     end
-end
 
 define dict_replace k v d : k -> v -> Dict k v -> Maybe (Dict k v) =
     match d with
@@ -41,7 +38,6 @@ define dict_replace k v d : k -> v -> Dict k v -> Maybe (Dict k v) =
             else if k <= key
                 then dict_replace k v l
                 else dict_replace k v r
-            end 
-        end 
+            end
+        end
     end
-end

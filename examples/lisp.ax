@@ -10,19 +10,15 @@ end
 
 define crash msg : String -> a =
     error msg 1
-end
 
 define is_digit? c : Char -> Bool =
     member c "0123456789"
-end
 
 define is_whitespace? c : Char -> Bool =
     member c "\n\r \t"
-end
 
 define skip_whitespace : String -> String =
     second . take_while is_whitespace?
-end
 
 define digit_to_int c : Char -> Int =
     match c with
@@ -38,11 +34,9 @@ define digit_to_int c : Char -> Int =
         case '9' => 9
         case _   => crash "not a digit"
     end
-end
 
 define int_of_string : String -> Int =
     foldl \acc c -> { digit_to_int c + acc * 10 } 0
-end
 
 define parse_number str : String -> (Maybe Int, String) =
     let str := skip_whitespace str in
@@ -51,14 +45,12 @@ define parse_number str : String -> (Maybe Int, String) =
                 case [], rest => Nothing, rest
                 case digits, rest => Just $ int_of_string digits , rest
             end
-end
 
 define expect c str : Char -> String -> String =
     match str with
         case [c | rest] => rest
         case _ => crash "Unexpected character"
     end
-end
 
 define parse_expr str : String -> (Expr, String) =
     match parse_number str with
@@ -73,14 +65,12 @@ define parse_expr str : String -> (Expr, String) =
             let (e1, rest) := parse_expr rest in
             Add (e0, e1), (expect ')' . skip_whitespace) rest
     end
-end
 
 define eval expr : Expr -> Int =
     match expr with
         case Num n => n
         case Add (a, b) => eval a + eval b
     end
-end
 
 define main args : [String] -> Unit =
     print "enter the expression: ";
@@ -90,4 +80,3 @@ define main args : [String] -> Unit =
             case Just line =>
                 print . show $ parse_expr line |> first |> eval
         end
-end

@@ -7,4 +7,3 @@ define main args :=
     for_each args \arg -> {
         println arg
     }
-end

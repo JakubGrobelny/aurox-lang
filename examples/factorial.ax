@@ -10,18 +10,16 @@ define (!) n :=
         then 1
         else n * (n-1)!
     end
-end
 
 define main args : [String] -> Unit =
     print "Enter a number: ";
     let n := read_int () in
         match n with
             case Nothing => print "Failed to read the number!\n"
-            case Just n => 
-                print $ "Factorial of " 
-                      ++ show n 
-                      ++ " is " 
-                      ++ show (n!) 
+            case Just n =>
+                print $ "Factorial of "
+                      ++ show n
+                      ++ " is "
+                      ++ show (n!)
                       ++ "\n"
         end
-end

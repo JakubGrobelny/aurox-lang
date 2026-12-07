@@ -12,7 +12,6 @@ define fib n : Int -> Int =
                 prev <- temp
         };
         &curr
-end
 
 define fact n : Int -> Int =
     let fact := mut 1 in
@@ -20,9 +19,7 @@ define fact n : Int -> Int =
             fact <$ (`* i)
         };
         &fact
-end
 
 define main args : [String] -> Unit =
     println_any (fib 30);
     println_any (fact 10)
-end 
