@@ -1,0 +1,23 @@
+import
+    IO
+    List
+end
+
+defun print_numbered_line entry : (Int, String) -> Unit =
+    let (n, line) := entry in
+    print_any (n + 1);
+    print "\t";
+    println line
+
+defun print_numbered file : File -> Unit =
+    iter print_numbered_line (enumerate $ file_read_lines file)
+
+defun main args : [String] -> Unit =
+    match args with
+        case [path] =>
+            match with_file path ReadMode print_numbered with
+                case Left err => file_println stderr err
+                case Right _ => ()
+            end
+        case _ => file_println stderr "usage: aurox examples/files.ax FILE"
+    end

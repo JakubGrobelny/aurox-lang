@@ -2,16 +2,16 @@ defun print : String -> Unit =
     __print
 
 defun read_int _ : Unit -> Maybe Int =
-    __read_int ()
+    file_read_int stdin
 
 defun read_float _ : Unit -> Maybe Float =
-    __read_float ()
+    file_read_float stdin
 
 defun read_line _ : Unit -> Maybe String =
-    __read_string ()
+    file_read_line stdin
 
-defun read_char _ : Unit -> Char =
-    __read_char ()
+defun read_char _ : Unit -> Maybe Char =
+    file_read_char stdin
 
 defun print_any : a -> Unit =
     print . show
@@ -27,3 +27,113 @@ defun error msg code : String -> Int -> a =
     print msg;
     exit code;
     error msg code
+
+type FileMode with
+    case ReadMode
+    case WriteMode
+    case AppendMode
+end
+
+const stdin : File =
+    __stdin ()
+
+const stdout : File =
+    __stdout ()
+
+const stderr : File =
+    __stderr ()
+
+defun open_file path mode : String -> FileMode -> Either String File =
+    __open_file (path, mode)
+
+defun close_file file : File -> Unit =
+    __close_file file
+
+defun with_file path mode action
+    : String -> FileMode -> (File -> a) -> Either String a =
+    match open_file path mode with
+        case Left err => Left err
+        case Right file =>
+            let result := action file in
+            close_file file;
+            Right result
+    end
+
+defun file_print file str : File -> String -> Unit =
+    __file_write (file, str)
+
+defun file_println file str : File -> String -> Unit =
+    file_print file str;
+    file_print file "\n"
+
+defun file_print_any file val : File -> a -> Unit =
+    file_print file (show val)
+
+defun file_println_any file val : File -> a -> Unit =
+    file_println file (show val)
+
+defun file_flush file : File -> Unit =
+    __file_flush file
+
+defun file_read_line file : File -> Maybe String =
+    __file_read_line file
+
+defun file_read_lines file : File -> [String] =
+    match file_read_line file with
+        case Nothing => []
+        case Just line => [line | file_read_lines file]
+    end
+
+defun file_read_char file : File -> Maybe Char =
+    __file_read_char file
+
+defun file_read_all file : File -> String =
+    __file_read_all file
+
+defun file_read_int file : File -> Maybe Int =
+    __file_read_int file
+
+defun file_read_float file : File -> Maybe Float =
+    __file_read_float file
+
+defun file_eof? file : File -> Bool =
+    __file_eof file
+
+defun read_file path : String -> Either String String =
+    with_file path ReadMode file_read_all
+
+defun write_file path str : String -> String -> Either String Unit =
+    with_file path WriteMode \file -> { file_print file str }
+
+defun append_file path str : String -> String -> Either String Unit =
+    with_file path AppendMode \file -> { file_print file str }
+
+defun file_exists? path : String -> Bool =
+    __file_exists path
+
+defun delete_file path : String -> Either String Unit =
+    __delete_file path
+
+defun dir_exists? path : String -> Bool =
+    __dir_exists path
+
+defun list_dir path : String -> Either String [String] =
+    __list_dir path
+
+defun make_dir path : String -> Either String Unit =
+    __make_dir path
+
+defun make_dir_all path : String -> Either String Unit =
+    __make_dir_all path
+
+defun delete_dir path : String -> Either String Unit =
+    __delete_dir path
+
+defun current_dir _ : Unit -> String =
+    __current_dir ()
+
+defun change_dir path : String -> Either String Unit =
+    __change_dir path
+
+defun join_path dir name : String -> String -> String =
+    __join_path (dir, name)

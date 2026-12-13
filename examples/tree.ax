@@ -1,0 +1,26 @@
+import
+    IO
+    List
+end
+
+defun print_entry dir indent name : String -> String -> String -> Unit =
+    let path := join_path dir name in
+    if dir_exists? path
+        then
+            println $ indent ++ name ++ "/";
+            print_tree path $ indent ++ "    "
+        else println $ indent ++ name
+    end
+
+defun print_tree dir indent : String -> String -> Unit =
+    match list_dir dir with
+        case Left err => file_println stderr err
+        case Right names => iter (print_entry dir indent) names
+    end
+
+defun main args : [String] -> Unit =
+    match args with
+        case [] => print_tree (current_dir ()) ""
+        case [dir] => print_tree dir ""
+        case _ => file_println stderr "usage: aurox examples/tree.ax [DIR]"
+    end
