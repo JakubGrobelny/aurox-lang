@@ -3,7 +3,7 @@ import
     Imperative
 end
 
-define main args :=
+defun main args :=
     for_each args \arg -> {
         println arg
     }

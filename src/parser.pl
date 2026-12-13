@@ -67,9 +67,10 @@ program(DepsAST, Operators, NewOperators, Deps, NewDeps) -->
     },
     program(Program, DepsOperators, NewOperators, UpdatedDeps, NewDeps).
 program([Definition | Program], Operators, NewOperators, Deps, NewDeps) -->
-    [keyword(define) at DefineStart],
+    [keyword(Kind) at DefineStart],
+    { definition_keyword(Kind) },
     !,
-    define_statement(DefineStart, Definition, Operators),
+    define_statement(Kind, DefineStart, Definition, Operators),
     program(Program, Operators, NewOperators, Deps, NewDeps).
 program([TypeDefinition | Program], Operators, NewOperators, Deps, NewDeps) -->
     [keyword(type) at TypeDefStart],
@@ -114,7 +115,8 @@ repl_input_end -->
     }.
 repl_input_end --> [].
 
-top_level_keyword(define).
+top_level_keyword(Keyword) :-
+    definition_keyword(Keyword).
 top_level_keyword(type).
 top_level_keyword(import).
 top_level_keyword(defop).
@@ -160,10 +162,13 @@ file_name_to_import(_, _) -->
 %                                   %
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-define_statement(Start, Definition at Start, Ops) -->
+definition_keyword(defun).
+definition_keyword(const).
+
+define_statement(Kind, Start, Definition at Start, Ops) -->
     valid_function_name(Name),
     !,
-    formal_parameters(Arguments),
+    definition_parameters(Kind, Arguments),
     expected_token(Start, ':', colon, _),
     type(Type),
     expected_token(Start, op('='), 'assignment operator', _),
@@ -175,8 +180,23 @@ define_statement(Start, Definition at Start, Ops) -->
             define(Name, Arguments, Type, Value), Definition
         )
     }.
-define_statement(Start, _, _) -->
+define_statement(_, Start, _, _) -->
     { throw(error('Syntax error in definition', []) at Start) }.
+
+definition_parameters(defun, Params) -->
+    formal_parameters(Params).
+definition_parameters(const, _) -->
+    peek(id(_) at Pos),
+    !,
+    {
+        throw(
+            error(
+                'const cannot take parameters, use defun to define a function',
+                []
+            ) at Pos
+        )
+    }.
+definition_parameters(const, []) --> [].
 
 definition_end -->
     peek(keyword(Keyword) at _),

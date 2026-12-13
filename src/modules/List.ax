@@ -6,57 +6,57 @@ defop ++ 10 left
 
 defop >=> 10 left
 
-define list_bind xs f : [a] -> (a -> [b]) -> [b] =
+defun list_bind xs f : [a] -> (a -> [b]) -> [b] =
     match xs with
         case [] => []
         case [x | xs] => append (f x) (list_bind xs f)
     end
 
-define list_return a : a -> [a] =
+defun list_return a : a -> [a] =
     [a]
 
-define (>=>) := list_bind
+defun (>=>) := list_bind
 
-define head xs : [a] -> Maybe a =
+defun head xs : [a] -> Maybe a =
     if empty? xs
         then Nothing
         else Just $ __head xs
     end
 
-define tail xs : [a] -> Maybe [a] =
+defun tail xs : [a] -> Maybe [a] =
     if empty? xs
         then Nothing
         else Just $ __tail xs
     end
 
-define empty? xs : [a] -> Bool =
+defun empty? xs : [a] -> Bool =
     __null xs
 
-define (...) b e : Int -> Int -> [Int] =
+defun (...) b e : Int -> Int -> [Int] =
     if b > e
         then []
         else [b | b + 1 ... e ]
     end
 
-define map f xs : (a->b) -> [a] -> [b] =
+defun map f xs : (a->b) -> [a] -> [b] =
     match xs with
         case [] => []
         case [x | xs] => [f x | map f xs]
     end
 
-define foldr f n xs : (a -> b -> b) -> b -> [a] -> b =
+defun foldr f n xs : (a -> b -> b) -> b -> [a] -> b =
     match xs with
         case [] => n
         case [x | xs] => f x (foldr f n xs)
     end
 
-define foldl f n xs : (b -> a -> b) -> b -> [a] -> b =
+defun foldl f n xs : (b -> a -> b) -> b -> [a] -> b =
     match xs with
         case [] => n
         case [x | xs] => foldl f (f n x) xs
     end
 
-define filter p? xs : (a -> Bool) -> [a] -> [a] =
+defun filter p? xs : (a -> Bool) -> [a] -> [a] =
     match xs with
         case [] => []
         case [x | xs] => if p? x
@@ -65,13 +65,13 @@ define filter p? xs : (a -> Bool) -> [a] -> [a] =
         end
     end
 
-define length xs : [a] -> Int =
+defun length xs : [a] -> Int =
     match xs with
         case [] => 0
         case [_ | xs] => 1 + length xs
     end
 
-define reverse xs : [a] -> [a] =
+defun reverse xs : [a] -> [a] =
     letrec aux xs acc : [a] -> [a] -> [a] =
         match xs with
             case [] => acc
@@ -80,52 +80,52 @@ define reverse xs : [a] -> [a] =
     in
     aux xs []
 
-define append xs ys : [a] -> [a] -> [a] =
+defun append xs ys : [a] -> [a] -> [a] =
     match xs with
         case [] => ys
         case [x | xs] => [x | append xs ys]
     end
 
-define (++) := append
+defun (++) := append
 
-define flatten xs : [[a]] -> [a] =
+defun flatten xs : [[a]] -> [a] =
     match xs with
         case [] => []
         case [xs | xss] => append xs (flatten xss)
     end
 
-define iter f xs : (a -> Unit) -> [a] -> Unit =
+defun iter f xs : (a -> Unit) -> [a] -> Unit =
     match xs with
         case [] => ()
         case [x | xs] => f x; iter f xs
     end
 
-define zip xs ys : [a] -> [b] -> [a,b] =
+defun zip xs ys : [a] -> [b] -> [a,b] =
     match xs, ys with
         case [], _ => []
         case _, [] => []
         case [x | xs], [y | ys] => [(x,y) | zip xs ys]
     end
 
-define forall xs p? : [a] -> (a -> Bool) -> Bool =
+defun forall xs p? : [a] -> (a -> Bool) -> Bool =
     match xs with
         case [] => true
         case [x | xs] => p? x and forall xs p?
     end
 
-define exists xs p : [a] -> (a -> Bool) -> Bool =
+defun exists xs p : [a] -> (a -> Bool) -> Bool =
     match xs with
         case [] => false
         case [x | xs] => p x or exists xs p
     end
 
-define member x xs : a -> [a] -> Bool =
+defun member x xs : a -> [a] -> Bool =
     match xs with
         case [] => false
         case [y | ys] => y == x or member x ys
     end
 
-define find p? xs : (a -> Bool) -> [a] -> Maybe a =
+defun find p? xs : (a -> Bool) -> [a] -> Maybe a =
     match xs with
         case [] => Nothing
         case [x | xs] => if p? x
@@ -134,7 +134,7 @@ define find p? xs : (a -> Bool) -> [a] -> Maybe a =
         end
     end
 
-define partition xs p? : [a] -> (a -> Bool) -> ([a], [a]) =
+defun partition xs p? : [a] -> (a -> Bool) -> ([a], [a]) =
     match xs with
         case [] => [], []
         case [x | xs] =>
@@ -145,17 +145,17 @@ define partition xs p? : [a] -> (a -> Bool) -> ([a], [a]) =
             end
         end
 
-define sort xs : [a] -> [a] =
+defun sort xs : [a] -> [a] =
     __sort xs
 
-define nth xs n : [a] -> Int -> Maybe a =
+defun nth xs n : [a] -> Int -> Maybe a =
     match xs, n with
         case [], _ => Nothing
         case [x | _], 0 => Just x
         case [_ | xs], n => nth xs $ n - 1
     end
 
-define init xs : [a] -> Maybe [a] =
+defun init xs : [a] -> Maybe [a] =
     match xs with
         case [] => Nothing
         case [_] => Just []
@@ -165,26 +165,26 @@ define init xs : [a] -> Maybe [a] =
         end
     end
 
-define last xs : [a] -> Maybe a =
+defun last xs : [a] -> Maybe a =
     match xs with
         case [] => Nothing
         case [a] => Just a
         case [_ | xs] => last xs
     end
 
-define zip_with xs f : [a, b] -> (a -> b -> c) -> [c] =
+defun zip_with xs f : [a, b] -> (a -> b -> c) -> [c] =
     match xs with
         case [] => []
         case [(a,b) | xs] => [f a b | zip_with xs f]
     end
 
-define repeat x n : a -> Int -> [a] =
+defun repeat x n : a -> Int -> [a] =
     match n with
         case 0 => []
         case _ => [x | repeat x (n - 1)]
     end
 
-define enumerate xs : [a] -> [(Int, a)] =
+defun enumerate xs : [a] -> [(Int, a)] =
     letrec aux n xs :=
         match xs with
             case [] => []
@@ -192,7 +192,7 @@ define enumerate xs : [a] -> [(Int, a)] =
         end
     in aux 0 xs
 
-define map_iter f xs : (a -> Int -> b) -> [a] -> [b] =
+defun map_iter f xs : (a -> Int -> b) -> [a] -> [b] =
     letrec aux i xs :=
         match xs with
             case [] => []
@@ -200,7 +200,7 @@ define map_iter f xs : (a -> Int -> b) -> [a] -> [b] =
         end
     in aux 0 xs
 
-define take_while p? xs : (a -> Bool) -> [a] -> ([a], [a]) =
+defun take_while p? xs : (a -> Bool) -> [a] -> ([a], [a]) =
     match xs with
         case [] => ([], [])
         case [y | ys] =>

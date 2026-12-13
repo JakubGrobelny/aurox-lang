@@ -8,19 +8,19 @@ type Expr with
     case Add (Expr, Expr)
 end
 
-define crash msg : String -> a =
+defun crash msg : String -> a =
     error msg 1
 
-define is_digit? c : Char -> Bool =
+defun is_digit? c : Char -> Bool =
     member c "0123456789"
 
-define is_whitespace? c : Char -> Bool =
+defun is_whitespace? c : Char -> Bool =
     member c "\n\r \t"
 
-define skip_whitespace : String -> String =
+defun skip_whitespace : String -> String =
     second . take_while is_whitespace?
 
-define digit_to_int c : Char -> Int =
+defun digit_to_int c : Char -> Int =
     match c with
         case '0' => 0
         case '1' => 1
@@ -35,10 +35,10 @@ define digit_to_int c : Char -> Int =
         case _   => crash "not a digit"
     end
 
-define int_of_string : String -> Int =
+defun int_of_string : String -> Int =
     foldl \acc c -> { digit_to_int c + acc * 10 } 0
 
-define parse_number str : String -> (Maybe Int, String) =
+defun parse_number str : String -> (Maybe Int, String) =
     let str := skip_whitespace str in
         let digits := take_while is_digit? str in
             match digits with
@@ -46,13 +46,13 @@ define parse_number str : String -> (Maybe Int, String) =
                 case digits, rest => Just $ int_of_string digits , rest
             end
 
-define expect c str : Char -> String -> String =
+defun expect c str : Char -> String -> String =
     match str with
         case [c | rest] => rest
         case _ => crash "Unexpected character"
     end
 
-define parse_expr str : String -> (Expr, String) =
+defun parse_expr str : String -> (Expr, String) =
     match parse_number str with
         case Just number, rest => Num number, rest
         case Nothing, str =>
@@ -66,13 +66,13 @@ define parse_expr str : String -> (Expr, String) =
             Add (e0, e1), (expect ')' . skip_whitespace) rest
     end
 
-define eval expr : Expr -> Int =
+defun eval expr : Expr -> Int =
     match expr with
         case Num n => n
         case Add (a, b) => eval a + eval b
     end
 
-define main args : [String] -> Unit =
+defun main args : [String] -> Unit =
     print "enter the expression: ";
     let line := read_line () in
         match line with

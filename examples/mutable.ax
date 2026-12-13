@@ -4,7 +4,7 @@ import
     IO
 end
 
-define fib n : Int -> Int =
+defun fib n : Int -> Int =
     let (curr, prev) := (mut 0, mut 1) in
         do_n_times n \u -> {
             let temp := &curr in
@@ -13,13 +13,13 @@ define fib n : Int -> Int =
         };
         &curr
 
-define fact n : Int -> Int =
+defun fact n : Int -> Int =
     let fact := mut 1 in
         for_each (2 ... n) \i -> {
             fact <$ (`* i)
         };
         &fact
 
-define main args : [String] -> Unit =
+defun main args : [String] -> Unit =
     println_any (fib 30);
     println_any (fact 10)

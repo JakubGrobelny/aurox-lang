@@ -4,7 +4,7 @@ import
     IO
 end
 
-define fibs : Stream Int =
+const fibs : Stream Int =
     LCons (1, \u -> {
         LCons (1, \q -> {
             stream_zip_with 
@@ -17,18 +17,18 @@ define fibs : Stream Int =
         })
     })
 
-define fact n : Int -> Int =
+defun fact n : Int -> Int =
     if n == 0
         then 1
         else n * fact (n-1)
     end
 
-define rfact n : Int -> Int =
+defun rfact n : Int -> Int =
     foldr `* 1 (1...n) 
 
-define lfact n : Int -> Int =
+defun lfact n : Int -> Int =
     foldl `* 1 (1...n)
 
-define main args : [String] -> Unit =
+defun main args : [String] -> Unit =
     println_any (stream_take fibs 10);
     println_any (fact 10, rfact 10, lfact 10)

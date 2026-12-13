@@ -5,13 +5,13 @@ end
 
 defop ! 20 postfix
 
-define (!) n :=
+defun (!) n :=
     if n == 0
         then 1
         else n * (n-1)!
     end
 
-define main args : [String] -> Unit =
+defun main args : [String] -> Unit =
     print "Enter a number: ";
     let n := read_int () in
         match n with

@@ -7,25 +7,25 @@ defop >= 6  none
 defop == 5  none
 defop != 5  none
 
-define (<) l r : a -> a -> Bool =
+defun (<) l r : a -> a -> Bool =
     __cmp_less (l, r)
 
-define (>) l r : a -> a -> Bool =
+defun (>) l r : a -> a -> Bool =
     __cmp_great (l, r)
 
-define (==) l r : a -> a -> Bool =
+defun (==) l r : a -> a -> Bool =
     __cmp_eq (l, r)
 
-define not a : Bool -> Bool =
+defun not a : Bool -> Bool =
     __not a
 
-define (<=) l r : a -> a -> Bool =
+defun (<=) l r : a -> a -> Bool =
     __cmp_less_eq (l, r)
 
-define (>=) l r : a -> a -> Bool =
+defun (>=) l r : a -> a -> Bool =
     __cmp_great_eq (l, r)
 
-define (!=) l r : a -> a -> Bool =
+defun (!=) l r : a -> a -> Bool =
     __cmp_neq (l, r)
 
 type Ordering with
@@ -34,7 +34,7 @@ type Ordering with
     case OrdG
 end
 
-define compare a b : a -> a -> Ordering =
+defun compare a b : a -> a -> Ordering =
     if a < b
         then OrdL
         else if a == b
@@ -45,29 +45,29 @@ define compare a b : a -> a -> Ordering =
 
 # System
 
-define exit u : Int -> Unit =
+defun exit u : Int -> Unit =
     __exit u
 
 # Tuples
 
-define first t : (a, b) -> a =
+defun first t : (a, b) -> a =
     let (a, _) := t in a
 
-define second t : (a, b) -> b =
+defun second t : (a, b) -> b =
     let (_, b) := t in b
 
 # Casts
 
-define char_code c : Char -> Int =
+defun char_code c : Char -> Int =
     __char_code c
 
-define float_of_int n : Int -> Float =
+defun float_of_int n : Int -> Float =
     __int_to_float n
 
-define int_of_float x : Float -> Int =
+defun int_of_float x : Float -> Int =
     __float_to_int x
 
-define show v : a -> String =
+defun show v : a -> String =
     __show v
 
 # Typedefs
@@ -86,18 +86,18 @@ end
 
 defop >>= 10 left
 
-define maybe_bind m f : Maybe a -> (a -> Maybe b) -> Maybe b =
+defun maybe_bind m f : Maybe a -> (a -> Maybe b) -> Maybe b =
     match m with
         case Nothing => Nothing
         case Just a => f a
     end
 
-define maybe_return a : a -> Maybe a =
+defun maybe_return a : a -> Maybe a =
     Just a
 
-define (>>=) := maybe_bind
+defun (>>=) := maybe_bind
 
-define unwrap_or m def : Maybe a -> a -> a =
+defun unwrap_or m def : Maybe a -> a -> a =
     match m with
         case Nothing => def
         case Just a => a
@@ -107,16 +107,16 @@ define unwrap_or m def : Maybe a -> a -> a =
 
 defop =>> 10 left
 
-define either_bind e f : Either a b -> (b -> Either a c) -> Either a c =
+defun either_bind e f : Either a b -> (b -> Either a c) -> Either a c =
     match e with
         case Left a => Left a
         case Right a => f a
     end
 
-define either_return : a -> Either b a =
+defun either_return : a -> Either b a =
     Right
 
-define (=>>) := either_bind
+defun (=>>) := either_bind
 
 # Integer arithmetic
 
@@ -128,25 +128,25 @@ defop ^  15 right
 defop -  18 prefix
 defop %  12 left
 
-define (+) a b : Int -> Int -> Int =
+defun (+) a b : Int -> Int -> Int =
     __add (a, b)
 
-define (-) a b : Int -> Int -> Int =
+defun (-) a b : Int -> Int -> Int =
     __sub (a, b)
 
-define (*) a b : Int -> Int -> Int =
+defun (*) a b : Int -> Int -> Int =
     __mult (a, b)
 
-define (/) a b : Int -> Int -> Maybe Int =
+defun (/) a b : Int -> Int -> Maybe Int =
     __div (a, b)
 
-define (^) a b : Int -> Int -> Maybe Int =
+defun (^) a b : Int -> Int -> Maybe Int =
     __pow (a, b)
 
-define (-) a : Int -> Int =
+defun (-) a : Int -> Int =
     __neg a
 
-define (%) a b : Int -> Int -> Maybe Int =
+defun (%) a b : Int -> Int -> Maybe Int =
     __mod (a,b)
 
 # Float arithmetic
@@ -158,25 +158,25 @@ defop /. 12 left
 defop ^. 15 left
 defop -. 18 prefix
 
-define (+.) a b : Float -> Float -> Float =
+defun (+.) a b : Float -> Float -> Float =
     __addf (a, b)
 
-define (-.) a b : Float -> Float -> Float =
+defun (-.) a b : Float -> Float -> Float =
     __subf (a, b)
 
-define (*.) a b : Float -> Float -> Float =
+defun (*.) a b : Float -> Float -> Float =
     __multf (a, b)
 
-define (/.) a b : Float -> Float -> Maybe Float =
+defun (/.) a b : Float -> Float -> Maybe Float =
     if b == 0.0
         then Nothing
         else Just (__divf (a, b))
     end
 
-define (^.) a b : Float -> Float -> Float =
+defun (^.) a b : Float -> Float -> Float =
     __powf (a, b)
 
-define (-.) a : Float -> Float =
+defun (-.) a : Float -> Float =
     __negf a
 
 # Functional
@@ -185,38 +185,38 @@ defop .  20 right
 defop $  0  right
 defop |> 0  left
 
-define flip f x y : (a -> b -> c) -> b -> a -> c =
+defun flip f x y : (a -> b -> c) -> b -> a -> c =
     f y x
 
-define ($) f x : (a -> b) -> a -> b =
+defun ($) f x : (a -> b) -> a -> b =
     f x
 
-define (.) f g x : (b -> c) -> (a -> b) -> a -> c =
+defun (.) f g x : (b -> c) -> (a -> b) -> a -> c =
     f (g x)
 
-define (|>) x f : a -> (a -> b) -> b =
+defun (|>) x f : a -> (a -> b) -> b =
     f x
 
-define fix f x : ((a -> b) -> a -> b) -> a -> b =
+defun fix f x : ((a -> b) -> a -> b) -> a -> b =
     f (fix f) x
 
-define absurd x : Void -> a =
+defun absurd x : Void -> a =
     match x with end
 
-define id a : a -> a =
+defun id a : a -> a =
     a
 
-define const a b : a -> b -> a =
+defun always a b : a -> b -> a =
     a
 
-define seq a b : a -> b -> b =
+defun seq a b : a -> b -> b =
     b
 
-define until p f a : (a -> Bool) -> (a -> a) -> a -> a =
+defun until p f a : (a -> Bool) -> (a -> a) -> a -> a =
     if not (p a)
         then until p f $ f a
         else a
     end
 
-define unless p? : (a -> Bool) -> (a -> Bool) =
+defun unless p? : (a -> Bool) -> (a -> Bool) =
     not . p?

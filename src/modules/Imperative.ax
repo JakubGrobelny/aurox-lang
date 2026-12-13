@@ -6,28 +6,28 @@ defop ++ 20 postfix
 defop -- 20 postfix
 
 
-define clone a : a -> a =
+defun clone a : a -> a =
     __clone a
 
-define mut val : a -> Mutable a =
+defun mut val : a -> Mutable a =
     __make_mut val
 
-define (&) mut : Mutable a -> a =
+defun (&) mut : Mutable a -> a =
     __unwrap_mut mut
 
-define unwrap_mut mut : Mutable a -> a =
+defun unwrap_mut mut : Mutable a -> a =
     &mut
 
-define (<-) mut val : Mutable a -> a -> Unit =
+defun (<-) mut val : Mutable a -> a -> Unit =
     __update_mut (mut, val)
 
-define (<<-) mmut val : Maybe (Mutable a) -> a -> Unit =
+defun (<<-) mmut val : Maybe (Mutable a) -> a -> Unit =
     match mmut with
         case Nothing => ()
         case Just mut => mut <- val
     end
 
-define for_each range action : [a] -> (a -> Unit) -> Unit =
+defun for_each range action : [a] -> (a -> Unit) -> Unit =
     match range with
         case [] => ()
         case [i | is] =>
@@ -35,7 +35,7 @@ define for_each range action : [a] -> (a -> Unit) -> Unit =
             for_each is action
     end
 
-define while condition? action : (Unit -> Bool) -> (Unit -> Unit) -> Unit =
+defun while condition? action : (Unit -> Bool) -> (Unit -> Unit) -> Unit =
     if condition? ()
         then 
             action ();
@@ -43,7 +43,7 @@ define while condition? action : (Unit -> Bool) -> (Unit -> Unit) -> Unit =
         else ()
     end
 
-define do_n_times n action : Int -> (Unit -> Unit) -> Unit =
+defun do_n_times n action : Int -> (Unit -> Unit) -> Unit =
     match n with
         case 0 => ()
         case _ =>
@@ -51,14 +51,14 @@ define do_n_times n action : Int -> (Unit -> Unit) -> Unit =
             do_n_times (n-1) action
     end
 
-define do f : (a -> b) -> (a -> Unit) =
+defun do f : (a -> b) -> (a -> Unit) =
     \a -> { let _ := f a in () }
 
-define (++) m : Mutable Int -> Unit =
+defun (++) m : Mutable Int -> Unit =
     m <- &m + 1
 
-define (--) m : Mutable Int -> Unit =
+defun (--) m : Mutable Int -> Unit =
     m <- &m - 1
 
-define (<$) m f : Mutable a -> (a -> a) -> () =
+defun (<$) m f : Mutable a -> (a -> a) -> () =
     m <- f $ __unsafe_unwrap_mut m

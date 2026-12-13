@@ -1,2 +1,2 @@
-define x : Float = "hehe"
+const x : Float = "hehe"
 

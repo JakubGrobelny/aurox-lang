@@ -1,29 +1,29 @@
-define print : String -> Unit =
+defun print : String -> Unit =
     __print
 
-define read_int u : Unit -> Maybe Int =
+defun read_int u : Unit -> Maybe Int =
     __read_int ()
 
-define read_float u : Unit -> Maybe Float =
+defun read_float u : Unit -> Maybe Float =
     __read_float ()
 
-define read_line u : Unit -> Maybe String =
+defun read_line u : Unit -> Maybe String =
     __read_string ()
 
-define read_char u : Unit -> Char =
+defun read_char u : Unit -> Char =
     __read_char ()
 
-define print_any : a -> Unit =
+defun print_any : a -> Unit =
     print . show
 
-define println str : String -> Unit =
+defun println str : String -> Unit =
     print str;
     print "\n"
 
-define println_any : a -> Unit =
+defun println_any : a -> Unit =
     println . show
 
-define error msg code : String -> Int -> a =
+defun error msg code : String -> Int -> a =
     print msg;
     exit code;
     error msg code
