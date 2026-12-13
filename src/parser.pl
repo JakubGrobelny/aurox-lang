@@ -186,7 +186,8 @@ define_statement(_, Start, _, _) -->
 definition_parameters(defun, Params) -->
     formal_parameters(Params).
 definition_parameters(const, _) -->
-    peek(id(_) at Pos),
+    peek(_ at Pos),
+    formal_parameter(_),
     !,
     {
         throw(
@@ -233,10 +234,20 @@ valid_identifier(id(Name)) -->
     [id(Name) at _].
 
 formal_parameters([Param | Params]) -->
-    valid_variable_name(id(Param)),
+    formal_parameter(Param),
     !,
     formal_parameters(Params).
 formal_parameters([]) --> [].
+
+formal_parameter('_') -->
+    [keyword('_') at _],
+    !.
+formal_parameter(Param) -->
+    valid_identifier(id(Param)).
+
+repeated_parameter(Params, Param) :-
+    exclude(==('_'), Params, NamedParams),
+    not_unique_list(NamedParams, Param).
 
 desugar_function_definition(
     define(op(Op), [Arg], Type, Value at Pos),
@@ -252,7 +263,7 @@ desugar_function_definition(
     define(Name, Type, Value)
 ) :- !.
 desugar_function_definition(define(Name, Args, _, _ at Pos), _) :-
-    not_unique_list(Args, Arg),
+    repeated_parameter(Args, Arg),
     !,
     Name =.. [_, N],
     print_error_and_halt(
@@ -701,7 +712,7 @@ atomic_expression(List, Operators) -->
     list_expression(Start, List, Operators).
 
 unique_lambda_parameters(Params, Pos) :-
-    not_unique_list(Params, Param),
+    repeated_parameter(Params, Param),
     !,
     print_error_and_halt(
         Pos,

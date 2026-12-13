@@ -70,6 +70,9 @@ eval(_, Val, Val).
 apply_value(bfun(Fun), ArgVal, Res) :-
     !,
     call(Fun, ArgVal, Res).
+apply_value(closure('_', CEnv, Body), _, Res) :-
+    !,
+    eval(CEnv, Body, Res).
 apply_value(closure(Param, CEnv, Body), ArgVal, Res) :-
     eval(CEnv-[Param:ArgVal], Body, Res).
 

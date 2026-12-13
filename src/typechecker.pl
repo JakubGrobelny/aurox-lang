@@ -137,6 +137,10 @@ infer_type(Env, letrec(id(Var), Type, Val at VPos, Expr at EPos), T, Pos) :-
     typecheck_let_annotation(Var, Type, ValT, Pos),
     infer_type(NewEnv, Expr, ExprT, EPos),
     typecheck_let_def(T, ExprT, Pos).
+infer_type(Env, lambda('_', Expr), T, Pos) :-
+    !,
+    infer_type(Env, Expr, ReturnType, Pos),
+    typecheck_function_type((_->ReturnType), T, Pos).
 infer_type(Env, lambda(Arg, Expr), T, Pos) :-
     construct_lambda_type(Arg, _, Variables, Pos, ReturnType),
     put_dict(Variables, Env, IntermediateEnv),

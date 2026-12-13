@@ -6,7 +6,7 @@ end
 
 defun fib n : Int -> Int =
     let (curr, prev) := (mut 0, mut 1) in
-        do_n_times n \u -> {
+        do_n_times n \_ -> {
             let temp := &curr in
                 curr <- &prev + temp;
                 prev <- temp

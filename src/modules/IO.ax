@@ -1,16 +1,16 @@
 defun print : String -> Unit =
     __print
 
-defun read_int u : Unit -> Maybe Int =
+defun read_int _ : Unit -> Maybe Int =
     __read_int ()
 
-defun read_float u : Unit -> Maybe Float =
+defun read_float _ : Unit -> Maybe Float =
     __read_float ()
 
-defun read_line u : Unit -> Maybe String =
+defun read_line _ : Unit -> Maybe String =
     __read_string ()
 
-defun read_char u : Unit -> Char =
+defun read_char _ : Unit -> Char =
     __read_char ()
 
 defun print_any : a -> Unit =
