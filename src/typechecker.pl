@@ -355,6 +355,14 @@ typecheck_logical(Rhs, Lhs, Start) :-
     ).
 
 typecheck_application(A->B, A, B, _) :- !.
+typecheck_application(A->B, A, Expected, Start) :-
+    !,
+    print_type_error(
+        Start,
+        'type mismatch in function application. \c
+         Result of type ~w doesn\'t match the expected type ~w',
+        [type(B), type(Expected)]
+    ).
 typecheck_application(FunT, ArgT, _, Start) :-
     print_type_error(
         Start,
