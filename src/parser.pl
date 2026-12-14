@@ -582,9 +582,30 @@ expr_u_r(Priority, Expr, Operators) -->
     expr_u_r_rest(Priority, Arg, Expr, Operators).
 expr_u_r_rest(Priority, Arg, app(id(UnOp), Arg), Operators) -->
     operator(Op, Priority, postfix, _, Operators, _),
+    \+ infix_use_of_postfix_operator(Op, Operators),
     !,
     { mark_unary_operator(Op, UnOp) }.
 expr_u_r_rest(_, Arg, Arg, _) --> [].
+
+infix_use_of_postfix_operator(Op, Operators) -->
+    { Operators = ops(Infix, _), get_dict(Op, Infix, _) },
+    peek(Token at _),
+    { operand_start(Token, Operators) }.
+
+operand_start(id(_), _).
+operand_start(tid(_), _).
+operand_start(int(_), _).
+operand_start(float(_), _).
+operand_start(bool(_), _).
+operand_start(char(_), _).
+operand_start(string(_), _).
+operand_start('(', _).
+operand_start('[', _).
+operand_start('\\', _).
+operand_start('~', _).
+operand_start('`', _).
+operand_start(op(Op), ops(_, PostPrefix)) :-
+    get_dict(Op, PostPrefix, (_, prefix)).
 
 expr_u_l(20, app(id(UnOp), Arg), Operators) -->
     operator(Op, 20, prefix, _, Operators, NOperators),
