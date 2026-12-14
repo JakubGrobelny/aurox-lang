@@ -200,6 +200,16 @@ defun map_iter f xs : (a -> Int -> b) -> [a] -> [b] =
         end
     in aux 0 xs
 
+defun take n xs : Int -> [a] -> [a] =
+    match xs with
+        case [] => []
+        case [x | xs] =>
+            if n <= 0
+                then []
+                else [x | take (n - 1) xs]
+            end
+    end
+
 defun take_while p? xs : (a -> Bool) -> [a] -> ([a], [a]) =
     match xs with
         case [] => ([], [])
@@ -210,3 +220,29 @@ defun take_while p? xs : (a -> Bool) -> [a] -> ([a], [a]) =
                 else ([], xs)
             end
     end
+
+defun strip_prefix prefix xs : [a] -> [a] -> Maybe [a] =
+    match prefix, xs with
+        case [], _ => Just xs
+        case [p | ps], [x | rest] =>
+            if p == x
+                then strip_prefix ps rest
+                else Nothing
+            end
+        case _ => Nothing
+    end
+
+defun intercalate sep xss : [a] -> [[a]] -> [a] =
+    match xss with
+        case [] => []
+        case [xs] => xs
+        case [xs | rest] => xs ++ sep ++ intercalate sep rest
+    end
+
+defun union xs ys : [a] -> [a] -> [a] =
+    foldl (\acc y -> {
+        if member y acc
+            then acc
+            else acc ++ [y]
+        end }
+    ) xs ys
