@@ -533,7 +533,7 @@ expr_logical_or(Expr, Operators) -->
 expr_logical_or_rest(Lhs, or(Lhs, Rhs), Operators) -->
     [keyword(or) at _],
     !,
-    expr_logical_and(Rhs, Operators).
+    expr_logical_or(Rhs, Operators).
 expr_logical_or_rest(Lhs, Lhs, _) --> [].
 
 expr_logical_and(Expr, Operators) -->
@@ -542,7 +542,7 @@ expr_logical_and(Expr, Operators) -->
 expr_logical_and_rest(Lhs, and(Lhs, Rhs), Operators) -->
     [keyword(and) at _],
     !,
-    expr_n(0, Rhs, Operators).
+    expr_logical_and(Rhs, Operators).
 expr_logical_and_rest(Lhs, Lhs, _) --> [].
 
 expr_n(Priority, Expr, Operators) -->
