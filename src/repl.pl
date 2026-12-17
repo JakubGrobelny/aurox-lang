@@ -4,6 +4,7 @@
 :- ensure_loaded(typechecker).
 
 repl :-
+    prompt(_, ''),
     import_core_definitions(FreshEnv),
     import_core_module(FreshEnv, NewEnv, Operators),
     repl(NewEnv, Operators, []).
@@ -20,6 +21,7 @@ repl(Env, Ops, Deps) :-
 read_input(Input) :-
     read_input([], Input).
 read_input(Acc, Res) :-
+    prompt1('|: '),
     read_line_to_codes(user_input, Line),
     read_input(Line, Acc, Res).
 

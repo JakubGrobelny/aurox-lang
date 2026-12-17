@@ -7,6 +7,7 @@
 :- ensure_loaded(eval).
 
 interpret_program(EntryPoint, Args) :-
+    prompt(_, ''),
     catch(
         try_interpret_program(EntryPoint, Args),
         halt,
