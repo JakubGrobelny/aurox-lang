@@ -1,0 +1,430 @@
+import
+    List
+    Text
+end
+
+defop >>- 10 left
+defop <|> 3  left
+defop <$> 4  left
+defop <*> 4  left
+defop <*  4  left
+defop *>  4  left
+defop $>  4  left
+
+type ParseError with
+    case ParseError ((Int, Int), String, [String], [String])
+end
+
+type ParserReply a with
+    case ParserOk (a, (String, Int, Int), ParseError)
+    case ParserFailed ParseError
+end
+
+type Parser a with
+    case Parser ((String, Int, Int) -> ParserReply a)
+end
+
+# Running parsers
+
+defun run_parser p input : Parser a -> String -> Either ParseError a =
+    match parser_run p (input, 1, 1) with
+        case ParserOk (x, _, _) => Right x
+        case ParserFailed err => Left err
+    end
+
+defun parse p input : Parser a -> String -> Either String a =
+    match run_parser p input with
+        case Left err => Left $ show_parse_error err
+        case Right x => Right x
+    end
+
+defun show_parse_error err : ParseError -> String =
+    let ParseError ((line, column), unexpected, expected, messages) := err in
+    show line ++ ":" ++ show column ++ ": " ++
+        parser_error_details unexpected expected messages
+
+defun parser_error_details unexpected expected messages
+    : String -> [String] -> [String] -> String =
+    let parts := [
+        parser_prefix "unexpected " unexpected,
+        parser_prefix "expected " (parser_join_or expected)
+        | messages
+    ] in
+    match filter (unless empty?) parts with
+        case [] => "unknown parse error"
+        case details => intercalate ", " details
+    end
+
+defun parser_prefix prefix str : String -> String -> String =
+    if empty? str
+        then ""
+        else prefix ++ str
+    end
+
+defun parser_join_or strs : [String] -> String =
+    match strs with
+        case [] => ""
+        case [str] => str
+        case [str, other] => str ++ " or " ++ other
+        case [str | rest] => str ++ ", " ++ parser_join_or rest
+    end
+
+# Parser state and errors
+
+defun parser_run p state : Parser a -> (String, Int, Int) -> ParserReply a =
+    let Parser run := p in
+    run state
+
+defun parser_position state : (String, Int, Int) -> (Int, Int) =
+    let (_, line, column) := state in
+    (line, column)
+
+defun parser_advance pos c : (Int, Int) -> Char -> (Int, Int) =
+    let (line, column) := pos in
+    if c == '\n'
+        then (line + 1, 1)
+        else (line, column + 1)
+    end
+
+defun parser_no_error state : (String, Int, Int) -> ParseError =
+    ParseError (parser_position state, "", [], [])
+
+defun parser_empty_error? err : ParseError -> Bool =
+    let ParseError (_, unexpected, expected, messages) := err in
+    empty? unexpected and (empty? expected and empty? messages)
+
+defun parser_unexpected state expected
+    : (String, Int, Int) -> [String] -> ParseError =
+    let (input, line, column) := state in
+    ParseError ((line, column), parser_describe_input input, expected, [])
+
+defun parser_describe_input input : String -> String =
+    match input with
+        case [] => "end of input"
+        case [c | _] => parser_describe_char c
+    end
+
+defun parser_describe_char c : Char -> String =
+    match c with
+        case '\n' => "newline"
+        case '\r' => "carriage return"
+        case '\t' => "tab"
+        case ' ' => "space"
+        case _ => ['\'', c, '\'']
+    end
+
+defun parser_describe_chunk n input : Int -> String -> String =
+    match take n input with
+        case [] => "end of input"
+        case chunk => quote chunk
+    end
+
+defun parser_merge_errors err1 err2 : ParseError -> ParseError -> ParseError =
+    let ParseError (pos1, unexpected1, expected1, messages1) := err1 in
+    let ParseError (pos2, unexpected2, expected2, messages2) := err2 in
+    match compare pos1 pos2, empty? messages1, empty? messages2 with
+        case OrdL, _, _ => err2
+        case OrdG, _, _ => err1
+        case OrdEq, true, false => err2
+        case OrdEq, false, true => err1
+        case OrdEq, _, _ => ParseError (
+            pos1,
+            (if empty? unexpected1 then unexpected2 else unexpected1 end),
+            union expected1 expected2,
+            union messages1 messages2
+        )
+    end
+
+defun parser_merge_reply err reply : ParseError -> ParserReply a -> ParserReply a =
+    match reply with
+        case ParserOk (x, rest, err2) =>
+            ParserOk (x, rest, parser_merge_errors err err2)
+        case ParserFailed err2 =>
+            ParserFailed $ parser_merge_errors err err2
+    end
+
+defun parser_set_expected start expected err
+    : (Int, Int) -> [String] -> ParseError -> ParseError =
+    let ParseError (pos, unexpected, _, messages) := err in
+    if pos == start
+        then ParseError (pos, unexpected, expected, messages)
+        else err
+    end
+
+defun parser_clear_expected err : ParseError -> ParseError =
+    let ParseError (pos, unexpected, _, messages) := err in
+    ParseError (pos, unexpected, [], messages)
+
+# Parser monad
+
+defun parser_return x : a -> Parser a =
+    Parser \state -> { ParserOk (x, state, parser_no_error state) }
+
+defun parser_bind p f : Parser a -> (a -> Parser b) -> Parser b =
+    Parser \state -> {
+        match parser_run p state with
+            case ParserOk (x, rest, err) =>
+                parser_merge_reply err (parser_run (f x) rest)
+            case ParserFailed err => ParserFailed err
+        end
+    }
+
+defun (>>-) := parser_bind
+
+defun parser_fail message : String -> Parser a =
+    Parser \state -> {
+        ParserFailed $ ParseError (parser_position state, "", [], [message])
+    }
+
+const parser_zero : Parser a =
+    Parser \state -> { ParserFailed $ parser_no_error state }
+
+defun (<$>) f p : (a -> b) -> Parser a -> Parser b =
+    Parser \state -> {
+        match parser_run p state with
+            case ParserOk (x, rest, err) => ParserOk (f x, rest, err)
+            case ParserFailed err => ParserFailed err
+        end
+    }
+
+defun (<*>) pf p : Parser (a -> b) -> Parser a -> Parser b =
+    pf >>- \f -> { f <$> p }
+
+defun (<*) p q : Parser a -> Parser b -> Parser a =
+    p >>- \x -> { q $> x }
+
+defun (*>) p q : Parser a -> Parser b -> Parser b =
+    p >>- \_ -> { q }
+
+defun ($>) p x : Parser a -> b -> Parser b =
+    always x <$> p
+
+defun (<|>) p q : Parser a -> Parser a -> Parser a =
+    Parser \state -> {
+        match parser_run p state with
+            case ParserFailed err => parser_merge_reply err (parser_run q state)
+            case ok => ok
+        end
+    }
+
+# Combinators
+
+defun label name p : String -> Parser a -> Parser a =
+    Parser \state -> {
+        let start := parser_position state in
+        match parser_run p state with
+            case ParserOk (x, rest, err) =>
+                if parser_empty_error? err
+                    then ParserOk (x, rest, err)
+                    else ParserOk (x, rest, parser_set_expected start [name] err)
+                end
+            case ParserFailed err =>
+                ParserFailed $ parser_set_expected start [name] err
+        end
+    }
+
+defun hidden p : Parser a -> Parser a =
+    Parser \state -> {
+        let start := parser_position state in
+        match parser_run p state with
+            case ParserOk (x, rest, err) =>
+                ParserOk (x, rest, parser_clear_expected err)
+            case ParserFailed err =>
+                ParserFailed $ parser_set_expected start [] err
+        end
+    }
+
+defun defer f : (Unit -> Parser a) -> Parser a =
+    Parser \state -> { parser_run (f ()) state }
+
+defun choice ps : [Parser a] -> Parser a =
+    foldr `<|> parser_zero ps
+
+defun option x p : a -> Parser a -> Parser a =
+    p <|> parser_return x
+
+defun optional p : Parser a -> Parser (Maybe a) =
+    Just <$> p <|> parser_return Nothing
+
+defun between open close p : Parser o -> Parser c -> Parser a -> Parser a =
+    open *> p <* close
+
+defun look_ahead p : Parser a -> Parser a =
+    Parser \state -> {
+        match parser_run p state with
+            case ParserOk (x, _, _) => ParserOk (x, state, parser_no_error state)
+            case ParserFailed err => ParserFailed err
+        end
+    }
+
+defun not_followed_by p : Parser a -> Parser Unit =
+    Parser \state -> {
+        match parser_run p state with
+            case ParserOk (_, _, _) => ParserFailed $ parser_unexpected state []
+            case ParserFailed _ => ParserOk ((), state, parser_no_error state)
+        end
+    }
+
+const eof : Parser Unit =
+    Parser \state -> {
+        let (input, _, _) := state in
+        if empty? input
+            then ParserOk ((), state, parser_no_error state)
+            else ParserFailed $ parser_unexpected state ["end of input"]
+        end
+    }
+
+const get_position : Parser (Int, Int) =
+    Parser \state -> {
+        ParserOk (parser_position state, state, parser_no_error state)
+    }
+
+# Repetition
+
+defun many p : Parser a -> Parser [a] =
+    Parser \state -> { parser_many p state [] (parser_no_error state) }
+
+defun parser_many p state acc err
+    : Parser a -> (String, Int, Int) -> [a] -> ParseError -> ParserReply [a] =
+    match parser_run p state with
+        case ParserFailed err2 =>
+            ParserOk (reverse acc, state, parser_merge_errors err err2)
+        case ParserOk (x, rest, err2) =>
+            if parser_position rest == parser_position state
+                then ParserOk (reverse acc, state, parser_merge_errors err err2)
+                else parser_many p rest [x | acc] err2
+            end
+    end
+
+defun many1 p : Parser a -> Parser [a] =
+    parser_cons p (many p)
+
+defun parser_cons p ps : Parser a -> Parser [a] -> Parser [a] =
+    p >>- \x -> { (\xs -> { [x | xs] }) <$> ps }
+
+defun skip_many p : Parser a -> Parser Unit =
+    many p $> ()
+
+defun skip_many1 p : Parser a -> Parser Unit =
+    many1 p $> ()
+
+defun sep_by p sep : Parser a -> Parser s -> Parser [a] =
+    sep_by1 p sep <|> parser_return []
+
+defun sep_by1 p sep : Parser a -> Parser s -> Parser [a] =
+    parser_cons p (many (sep *> p))
+
+defun end_by p sep : Parser a -> Parser s -> Parser [a] =
+    many (p <* sep)
+
+defun end_by1 p sep : Parser a -> Parser s -> Parser [a] =
+    many1 (p <* sep)
+
+defun count n p : Int -> Parser a -> Parser [a] =
+    if n <= 0
+        then parser_return []
+        else parser_cons p (count (n - 1) p)
+    end
+
+defun many_till p stop : Parser a -> Parser b -> Parser [a] =
+    stop $> [] <|> parser_cons p (defer \_ -> { many_till p stop })
+
+defun chainl1 p op : Parser a -> Parser (a -> a -> a) -> Parser a =
+    letrec rest x :=
+        (op >>- \f -> { p >>- \y -> { rest (f x y) } }) <|> parser_return x
+    in
+    p >>- rest
+
+defun chainr1 p op : Parser a -> Parser (a -> a -> a) -> Parser a =
+    p >>- \x -> {
+        (op >>- \f -> { f x <$> chainr1 p op }) <|> parser_return x
+    }
+
+# Characters
+
+defun satisfy pred : (Char -> Bool) -> Parser Char =
+    Parser \state -> {
+        let (input, line, column) := state in
+        match input with
+            case [c | rest] =>
+                if pred c
+                    then
+                        let (next_line, next_column) := parser_advance (line, column) c in
+                        let next := (rest, next_line, next_column) in
+                        ParserOk (c, next, parser_no_error next)
+                    else ParserFailed $ parser_unexpected state []
+                end
+            case [] => ParserFailed $ parser_unexpected state []
+        end
+    }
+
+defun char c : Char -> Parser Char =
+    label (parser_describe_char c) $ satisfy \x -> { x == c }
+
+const any_char : Parser Char =
+    label "any character" $ satisfy \_ -> { true }
+
+defun one_of chars : String -> Parser Char =
+    satisfy \c -> { member c chars }
+
+defun none_of chars : String -> Parser Char =
+    satisfy \c -> { not (member c chars) }
+
+defun string str : String -> Parser String =
+    Parser \state -> {
+        let (input, line, column) := state in
+        match strip_prefix str input with
+            case Just rest =>
+                let (next_line, next_column) := foldl parser_advance (line, column) str in
+                let next := (rest, next_line, next_column) in
+                ParserOk (str, next, parser_no_error next)
+            case Nothing =>
+                ParserFailed $ ParseError (
+                    (line, column),
+                    parser_describe_chunk (length str) input,
+                    [quote str],
+                    []
+                )
+        end
+    }
+
+const digit : Parser Char =
+    label "digit" $ satisfy digit?
+
+const lower : Parser Char =
+    label "lowercase letter" $ satisfy lower?
+
+const upper : Parser Char =
+    label "uppercase letter" $ satisfy upper?
+
+const letter : Parser Char =
+    label "letter" $ satisfy letter?
+
+const alpha_num : Parser Char =
+    label "letter or digit" $ satisfy alpha_num?
+
+const space : Parser Char =
+    label "space" $ satisfy space?
+
+const spaces : Parser Unit =
+    hidden $ skip_many space
+
+const newline : Parser Char =
+    char '\n'
+
+# Numbers and tokens
+
+const natural : Parser Int =
+    label "natural number" $ parser_digits_value <$> many1 digit
+
+defun parser_digits_value digits : String -> Int =
+    foldl (\acc d -> { acc * 10 + char_code d - char_code '0' }) 0 digits
+
+const integer : Parser Int =
+    label "integer" $ char '-' *> (~- <$> natural) <|> natural
+
+defun lexeme p : Parser a -> Parser a =
+    p <* spaces
+
+defun symbol str : String -> Parser String =
+    lexeme $ string str

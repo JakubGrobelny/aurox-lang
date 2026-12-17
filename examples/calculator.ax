@@ -1,0 +1,66 @@
+import
+    IO
+    List
+    Parser
+end
+
+type Expr with
+    case Num Int
+    case Add (Expr, Expr)
+    case Sub (Expr, Expr)
+    case Mul (Expr, Expr)
+    case Div (Expr, Expr)
+    case Neg Expr
+end
+
+defun binary make l r : ((Expr, Expr) -> Expr) -> Expr -> Expr -> Expr =
+    make (l, r)
+
+const add_op : Parser (Expr -> Expr -> Expr) =
+    symbol "+" $> binary Add <|> symbol "-" $> binary Sub
+
+const mul_op : Parser (Expr -> Expr -> Expr) =
+    symbol "*" $> binary Mul <|> symbol "/" $> binary Div
+
+const factor : Parser Expr =
+    label "expression" $ choice [
+        Num <$> lexeme natural,
+        Neg <$> (symbol "-" *> defer \_ -> { factor }),
+        between (symbol "(") (symbol ")") (defer \_ -> { expr })
+    ]
+
+const term : Parser Expr =
+    chainl1 factor mul_op
+
+const expr : Parser Expr =
+    chainl1 term add_op
+
+defun evaluate e : Expr -> Maybe Int =
+    let both l r f :=
+        evaluate l >>= \a -> { evaluate r >>= \b -> { f a b } }
+    in
+    match e with
+        case Num n => Just n
+        case Neg e => evaluate e >>= \n -> { Just (-n) }
+        case Add (l, r) => both l r \a b -> { Just (a + b) }
+        case Sub (l, r) => both l r \a b -> { Just (a - b) }
+        case Mul (l, r) => both l r \a b -> { Just (a * b) }
+        case Div (l, r) => both l r `/
+    end
+
+defun calculate line : String -> String =
+    match parse (spaces *> expr <* eof) line with
+        case Left err => "parse error at " ++ err
+        case Right e => match evaluate e with
+            case Nothing => "division by zero"
+            case Just n => show n
+        end
+    end
+
+defun main _ : [String] -> Unit =
+    match read_line () with
+        case Nothing => ()
+        case Just line =>
+            println $ calculate line;
+            main []
+    end
