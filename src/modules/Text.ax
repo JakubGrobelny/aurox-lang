@@ -1,0 +1,103 @@
+import
+    List
+end
+
+# Character classification
+
+defun digit? c : Char -> Bool =
+    c >= '0' and c <= '9'
+
+defun lower? c : Char -> Bool =
+    c >= 'a' and c <= 'z'
+
+defun upper? c : Char -> Bool =
+    c >= 'A' and c <= 'Z'
+
+defun letter? c : Char -> Bool =
+    lower? c or upper? c
+
+defun alpha_num? c : Char -> Bool =
+    letter? c or digit? c
+
+defun space? c : Char -> Bool =
+    match c with
+        case ' ' => true
+        case '\t' => true
+        case '\n' => true
+        case '\r' => true
+        case _ => false
+    end
+
+# Escaping
+
+defun escape_char c : Char -> String =
+    match c with
+        case '\n' => "\\n"
+        case '\r' => "\\r"
+        case '\t' => "\\t"
+        case '\"' => "\\\""
+        case '\\' => "\\\\"
+        case _ => [c]
+    end
+
+defun escape str : String -> String =
+    flatten (map escape_char str)
+
+defun quote str : String -> String =
+    "\"" ++ escape str ++ "\""
+
+# Splitting and joining
+
+defun lines str : String -> [String] =
+    match take_while (\c -> { c != '\n' }) str with
+        case (line, []) =>
+            if empty? line
+                then []
+                else [line]
+            end
+        case (line, [_ | rest]) => [line | lines rest]
+    end
+
+defun unlines strs : [String] -> String =
+    flatten (map (\line -> { line ++ "\n" }) strs)
+
+defun words str : String -> [String] =
+    match take_while space? str with
+        case (_, []) => []
+        case (_, rest) =>
+            let (word, remaining) := take_while (unless space?) rest in
+            [word | words remaining]
+    end
+
+defun unwords strs : [String] -> String =
+    intercalate " " strs
+
+# Trimming
+
+defun trim_start str : String -> String =
+    second (take_while space? str)
+
+defun trim_end str : String -> String =
+    let f c tail := 
+        if space? c and empty? tail
+            then []
+            else [c | tail]
+        end
+    in foldr f [] str
+
+defun trim str : String -> String =
+    trim_end (trim_start str)
+
+# Conversions
+
+defun int_of_string str : String -> Maybe Int =
+    match str with
+        case ['-' | digits] => nat_of_string digits >>= \n -> { Just (-n) }
+        case digits => nat_of_string digits
+    end
+
+defun nat_of_string digits : String -> Maybe Int =
+    if empty? digits or not (forall digits digit?)
+        then Nothing
+        else Just $ foldl (\n d -> { n * 10 + char_code d - char_code '0' }) 0 digits
+    end
